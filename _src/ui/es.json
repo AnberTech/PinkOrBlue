@@ -218,5 +218,16 @@
  "fs_hint": "Suena para todos a la vez; empieza la revelación 10 segundos antes de que termine.",
  "fs_playing": "Suena la última canción, quedan:",
  "fs_now": "¡Empieza ya!",
- "fs_banner": "¡Suena la última canción, la revelación está muy cerca!"
+ "fs_banner": "¡Suena la última canción, la revelación está muy cerca!",
+ "mem_h": "Recuerdo de la fiesta",
+ "mem_p": "El resultado, quién dijo qué, las apuestas y los mensajes en una sola página. Descárgala y guárdala para volver a verla juntos dentro de unos años.",
+ "mem_png": "Descargar imagen",
+ "mem_pdf": "Guardar en PDF",
+ "mem_expire": "Esta fiesta se borrará el %s. Descarga tu recuerdo antes de esa fecha.",
+ "mem_remind": "Recordarme un día antes de que se borre",
+ "tv_h": "Pantalla grande y código QR",
+ "tv_p": "Para los invitados en casa: muestra esta pantalla en la TV para que todos escaneen el código QR y se unan desde su teléfono.",
+ "tv_btn": "Abrir pantalla grande",
+ "tv_scan": "¡Escanea con tu teléfono y vota!",
+ "tv_full": "Pantalla completa"
 }

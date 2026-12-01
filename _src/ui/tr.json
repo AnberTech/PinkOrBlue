@@ -218,5 +218,16 @@
  "fs_hint": "Şarkı herkeste aynı anda çalar; bitimine 10 saniye kala açılışı başlat.",
  "fs_playing": "Son şarkı çalıyor, bitmesine:",
  "fs_now": "Şimdi başlat!",
- "fs_banner": "Son şarkı çalıyor, açılış çok yakında!"
+ "fs_banner": "Son şarkı çalıyor, açılış çok yakında!",
+ "mem_h": "Partinin hatırası",
+ "mem_p": "Sonuç, kim ne dedi, tahminler ve mesajlar tek sayfada. İndir, sakla; yıllar sonra birlikte bakarsınız.",
+ "mem_png": "Görsel olarak indir",
+ "mem_pdf": "PDF olarak kaydet",
+ "mem_expire": "Bu parti %s günü silinecek. Hatırayı o güne kadar indir.",
+ "mem_remind": "Silinmeden bir gün önce hatırlat",
+ "tv_h": "Büyük ekran ve QR kod",
+ "tv_p": "Evdeki misafirler için: bu ekranı TV'ye yansıt, gelenler QR kodu okutup telefonundan katılsın.",
+ "tv_btn": "Büyük ekranı aç",
+ "tv_scan": "Telefonunla okut, oyunu ver!",
+ "tv_full": "Tam ekran"
 }

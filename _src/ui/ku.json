@@ -218,5 +218,16 @@
  "fs_hint": "Ji bo hemûyan di heman demê de lê dide; 10 saniye beriya dawiyê eşkerekirinê dest pê bike.",
  "fs_playing": "Strana dawî lê dide, maye:",
  "fs_now": "Niha dest pê bike!",
- "fs_banner": "Strana dawî lê dide, eşkerekirin pir nêzîk e!"
+ "fs_banner": "Strana dawî lê dide, eşkerekirin pir nêzîk e!",
+ "mem_h": "Bîranîna şahiyê",
+ "mem_p": "Encam, gotinên beşdaran, texmîn û peyam li ser yek rûpelê. Daxîne û biparêze, da ku hûn bi salan şûnda bi hev re lê binêrin.",
+ "mem_png": "Wek wêne daxîne",
+ "mem_pdf": "Wek PDF tomar bike",
+ "mem_expire": "Ev şahî dê di %s de bê jêbirin. Berî wê dîrokê bîranînê daxîne.",
+ "mem_remind": "Rojek berî jêbirinê bi bîr bixe",
+ "tv_h": "Ekrana mezin û koda QR",
+ "tv_p": "Ji bo mêvanên li malê: vê ekranê li ser televîzyonê nîşan bide, da ku herkes koda QR bi telefona xwe bixwîne û tevlî bibe.",
+ "tv_btn": "Ekrana mezin veke",
+ "tv_scan": "Bi telefona xwe bixwîne û dengê xwe bide!",
+ "tv_full": "Ekrana tijî"
 }

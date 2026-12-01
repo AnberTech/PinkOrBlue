@@ -1,8 +1,10 @@
 // PinkOrBlue uygulama ekranları: oda oluştur, katıl, bekleme salonu, kurucu akışı, şov, sonuç.
-import * as fb from "./fb.js?v=202611181751";
-import { playShow, roundStart, showEnd } from "./show.js?v=202611181751";
-import { playGame } from "./game.js?v=202611181751";
-import { unlock, setOn, isOn, running, sfx, level, audioState, revealReady, setBg, refreshBg, bgDuration, bgState } from "./sfx.js?v=202611181751";
+import * as fb from "./fb.js?v=202612020012";
+import { playShow, roundStart, showEnd } from "./show.js?v=202612020012";
+import { playGame } from "./game.js?v=202612020012";
+import { keepsakeCanvas, keepsakeHtml } from "./keep.js?v=202612020012";
+import { qrSvg } from "./qr.js?v=202612020012";
+import { unlock, setOn, isOn, running, sfx, level, audioState, revealReady, setBg, refreshBg, bgDuration, bgState } from "./sfx.js?v=202612020012";
 window.__pob = { level, audioState, revealReady, bgState };   // teşhis/test için (ses gerçekten üretiliyor mu)
 
 const S = window.POB_S;
@@ -260,6 +262,7 @@ function viewCreate() {
 // ---------------------------------------------------------------- oda
 let room = null, routeGen = 0;
 function cleanupRoom() {
+  document.body.classList.remove("tv");
   if (!room) return;
   room.unsubs.forEach(u => u && u()); clearInterval(room.timer); clearInterval(room.resTimer);
   if (room.showCtl) room.showCtl.stop(); if (room.game) room.game.abort();
@@ -289,6 +292,7 @@ async function viewRoom(id, justCreated) {
   }
   if (gen !== routeGen) return;
   const R = room = { id, uid, meta: null, guests: {}, invitees: {}, presence: {}, taps: {}, scores: {}, show: {}, votes: null, mine: null, sealed: null, result: null, unsubs: [], showing: false, shown: false, justCreated, drafts: {}, decided: {}, presenceOn: false };
+  R.tv = tvStore.get(id) || /[#?&]tv=1(&|$)/.test(location.hash + "&" + location.search);   // büyük ekran görünümü
   const key = (p) => ({ ["votes/" + uid]: "mine", ["sealed/" + uid]: "sealed" }[p] || p);
   const first = (path) => new Promise(res => {
     let done = false;
@@ -326,6 +330,7 @@ function renderPassword(id, justCreated) {
 }
 
 function renderMissing() {
+  document.body.classList.remove("tv");
   closeCal();
   app.innerHTML = `<div class="card center"><div class="big-emoji">🎈</div><h2>${S.missing_h}</h2><p>${S.missing_p}</p>
   <a class="btn btn-gold" href="${CREATE}">${S.missing_btn}</a></div>`;
@@ -370,7 +375,10 @@ const gated = () => room.meta.status === "open" && !isHost() && !isRevealer() &&
 function renderInner() {
   closeCal();
   const m = room.meta;
+  const tv = !!room.tv && m.status === "open" && !gated();   // büyük ekran: yalnız salon açıkken, şov ve sonuç her zamanki gibi
+  document.body.classList.toggle("tv", tv);
   if (gated()) { setBg("bg-wait"); return renderCountdown(); }
+  if (tv) { setBg(m.musicAt ? "bg-party" : null, m.musicAt ? { at: m.musicAt, now: fb.serverNow } : {}); return renderTv(); }
   if (!(m.status === "reveal" && room.shown)) setBg(m.status === "reveal" || !m.musicAt ? null : "bg-party", m.musicAt ? { at: m.musicAt, now: fb.serverNow } : {});
   if (m.status === "reveal" && room.shown) return renderResult();
   if (m.status === "reveal") {
@@ -481,6 +489,7 @@ function renderLobby() {
   ${isHost() ? hostFlow(votedN, expected, onN) : isRevealer() ? keeperCard(votedN, expected, onN) : ""}
   ${voteCard(isRevealer())}
   ${gameCard()}
+  ${tvCard()}
   ${!isHost() ? `<section class="card share-mini"><div class="row"><div><b>${S.share_h}</b><p class="muted small">${S.share_p_guest}</p></div>
     <div class="row gap"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText(m))}">WhatsApp</a><button class="btn" data-act="share">${S.share_more}</button></div></div></section>` : ""}
 
@@ -616,6 +625,7 @@ function bindLobby() {
     try { await fb.seal(R.id, b.dataset.s); if (room !== R) return; R.sealed = b.dataset.s; sfx.plop(); render(); } catch (e) { console.error(e); toast(S.err_generic); }
   });
   const act = (name, fn) => app.querySelectorAll(`[data-act="${name}"]`).forEach(el => el.onclick = fn);
+  act("tv", () => { unlock(); enterTv(); });
   act("saveg", async () => {
     const box = app.querySelector(".guesses");
     const next = Object.assign({}, R.mine || {});
@@ -834,8 +844,11 @@ function renderResult() {
   const names = [...list.filter(v => v.nm).map(v => ({ nm: v.nm, name: v.name })),
     ...Object.values(R.wall || {}).filter(w => w.nm).map(w => ({ nm: w.nm, name: w.name, after: true }))];
   const conf = Array.from({ length: 26 }, (_, i) => `<i style="--x:${(i * 37) % 100}%;--d:${(i * 0.37) % 6}s;--t:${5 + (i % 5)}s;--c:${["#fff", "#F2B93B", girl ? "#D6336C" : "#1C6FB8", "#FFE08A"][i % 4]};--r:${(i * 47) % 360}deg"></i>`).join("");
+  R.keep = { girl, list, right, nG, nB, tot, pct, scores, guesses, joined: new Set(Object.values(R.guests).map(g => lower(g.name))).size };
+  const soon = m.expiresAt - fb.serverNow() < 2 * DAY;   // silinmeye iki günden az kaldı: en üstte uyar
   const av = (n) => { const h = hash(n); return `<span class="av" style="background:${PALETTE[h % PALETTE.length]}">${esc(initials(n))}</span>`; };
   app.innerHTML = `
+  ${soon ? `<button class="keep-soon" data-act="ksoon" style="display:block;width:100%;margin:0 0 12px;padding:14px 16px;border-radius:16px;border:0;background:#FFF1CC;color:#7A5200;font:800 .95rem/1.35 var(--f-body);text-align:start;cursor:pointer">⏳ ${esc(fmt(S.mem_expire, expiryDay(m)))}</button>` : ""}
   <article class="res ${girl ? "is-girl" : "is-boy"}" id="rc">
     <section class="res-hero">
       <div class="res-rays" aria-hidden="true"></div><div class="res-conf" aria-hidden="true">${conf}</div>
@@ -870,8 +883,8 @@ function renderResult() {
     <div id="wall-names"></div>
     <section class="res-card wall-card" id="wall"></section>
     ${guesses.length ? `<section class="res-card"><h2>${S.r_guesses}</h2><div class="res-guess">
-      ${guesses.map(v => `<div class="rg ${v.parent ? "parent" : ""}">${v.parent ? `<span class="av crown">👑</span>` : av(v.name)}<div><b>${esc(v.name)}${v.parent ? ` <em>${v.tag || S.r_parents_tag}</em>` : ""}</b><span>${[v.birth ? "📅 " + esc(shortDate(v.birth)) : "", v.weight ? "⚖️ " + v.weight + " g" : "", v.letter ? "🔤 " + esc(v.letter) : ""].filter(Boolean).join(" · ")}</span></div>${v.pick ? `<i class="${v.pick}">${v.pick === "girl" ? "🎀" : "🎩"}</i>` : ""}</div>`).join("")}</div>
-      <button class="btn pdf-btn" data-act="pdf">📄 ${S.r_pdf}</button></section>` : ""}
+      ${guesses.map(v => `<div class="rg ${v.parent ? "parent" : ""}">${v.parent ? `<span class="av crown">👑</span>` : av(v.name)}<div><b>${esc(v.name)}${v.parent ? ` <em>${v.tag || S.r_parents_tag}</em>` : ""}</b><span>${[v.birth ? "📅 " + esc(shortDate(v.birth)) : "", v.weight ? "⚖️ " + v.weight + " g" : "", v.letter ? "🔤 " + esc(v.letter) : ""].filter(Boolean).join(" · ")}</span></div>${v.pick ? `<i class="${v.pick}">${v.pick === "girl" ? "🎀" : "🎩"}</i>` : ""}</div>`).join("")}</div></section>` : ""}
+    ${keepHtml(m, soon)}
   </article>
   <button class="btn story-btn ${girl ? "g" : "b"}" data-act="story">📸 ${S.r_story}</button>
   <div class="r-actions">
@@ -896,8 +909,12 @@ function renderResult() {
     } catch (e) { console.error(e); toast(S.err_generic); }
     b.disabled = false;
   };
-  const pdfBtn = app.querySelector('[data-act="pdf"]');
-  if (pdfBtn) pdfBtn.onclick = () => { track("pdf"); printGuesses(R, guesses, girl); };
+  app.querySelector('[data-act="kpdf"]').onclick = () => { track("pdf"); printKeepsake(R); };
+  app.querySelector('[data-act="kpng"]').onclick = (ev) => { track("hatira-gorsel"); saveKeepsake(R, ev.currentTarget); };
+  const remBtn = app.querySelector('[data-act="krem"]');
+  if (remBtn) remBtn.onclick = () => { track("hatira-hatirlat"); downloadKeepIcs(R); };
+  const soonBtn = app.querySelector('[data-act="ksoon"]');
+  if (soonBtn) soonBtn.onclick = () => document.getElementById("keep").scrollIntoView({ behavior: "smooth", block: "center" });
   app.querySelector('[data-act="replay"]').onclick = () => { unlock(); runShow(true); };
   app.querySelector('[data-act="story"]').onclick = (ev) => { track("hikaye"); shareStory(R, girl, ev.currentTarget); };
   app.querySelector('[data-act="rshare"]').onclick = () => share(fmt(girl ? S.r_share_text_girl : S.r_share_text_boy, babyOf(m)) + "\n" + roomUrl(R.id));
@@ -982,6 +999,13 @@ async function storyCanvas(R, girl) {
   g.font = '800 46px Nunito, system-ui'; const dw = g.measureText(today).width + 80;
   g.fillStyle = "rgba(255,255,255,.92)"; roundRectPath(g, W / 2 - dw / 2, 1335, dw, 84, 42); g.fill();
   g.fillStyle = deep; g.textAlign = "center"; g.fillText(today, W / 2, 1379);
+  // kaç kişi bildi rozeti
+  if (R.keep && R.keep.tot) {
+    const st = fmt(S.r_right_short, R.keep.right.length, R.keep.tot);
+    g.font = '800 44px Nunito, system-ui'; const sw = g.measureText(st).width + 72;
+    g.globalAlpha = .9; g.fillStyle = deep; roundRectPath(g, W / 2 - sw / 2, 1448, sw, 80, 40); g.fill(); g.globalAlpha = 1;
+    g.fillStyle = "#fff"; g.textAlign = "center"; g.fillText(st, W / 2, 1489);
+  }
   // alt marka şeridi (her dilde soldan sağa)
   g.direction = "ltr";
   g.fillStyle = "rgba(255,255,255,.94)"; roundRectPath(g, 150, 1690, W - 300, 150, 75); g.fill();
@@ -992,6 +1016,9 @@ async function storyCanvas(R, girl) {
   g.font = '800 34px Nunito, system-ui'; g.fillStyle = "#6E6380"; g.fillText("by", 332, 1806);
   if (ab) g.drawImage(ab, 380, 1788, 38, 35);
   g.fillStyle = "#2B2140"; g.fillText("Anber", 426, 1806); const aw = g.measureText("Anber").width; g.fillStyle = "#B8962E"; g.fillText("Tech", 426 + aw, 1806);
+  // site adresi: paylaşılan her kart siteyi de taşır
+  g.font = '800 32px Nunito, system-ui'; g.textAlign = "center"; g.fillStyle = "#fff";
+  g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = 10; g.fillText("anbertech.github.io/PinkOrBlue", W / 2, 1880); g.shadowBlur = 0;
   return cv;
 }
 function roundRectPath(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }
@@ -1016,30 +1043,112 @@ async function shareStory(R, girl, btn) {
 }
 window.__pobStory = async () => { const R = room; return (await storyCanvas(R, R.result === "girl")).toDataURL("image/png"); };   // test için
 
-// Tahmin listesini yazdırılabilir sayfa olarak aç → "PDF olarak kaydet"
-function printGuesses(R, guesses, girl) {
-  const m = R.meta;
-  const all = [...guesses];
-  Object.entries(R.votes || {}).forEach(([u, v]) => { if (u !== m.revealerUid && !all.some(x => x.uid === u)) all.push({ uid: u, name: R.guests[u]?.name || "?", ...v }); });
-  const rows = all.map(v => `<tr class="${v.parent ? "p" : ""}"><td>${v.parent ? "👑 " : ""}${esc(v.name)}</td><td>${v.pick ? (v.pick === "girl" ? "🎀 " + S.girl : "🎩 " + S.boy) : "–"}</td><td>${v.birth ? esc(shortDate(v.birth)) : "–"}</td><td>${v.weight ? v.weight + " g" : "–"}</td><td>${esc(v.letter || "–")}</td></tr>`).join("");
-  const title = (m.parents ? m.parents + " · " : "") + fmt(S.lobby_title, babyOf(m));
-  const html = `<!doctype html><html lang="${LANG}" dir="${document.documentElement.dir || "ltr"}"><head><meta charset="utf-8"><title>${esc(title)}</title>
-  <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@800&family=Nunito:wght@600;800&display=swap&subset=latin-ext" rel="stylesheet">
-  <style>body{font-family:Nunito,system-ui,sans-serif;color:#2B2140;margin:32px}h1{font:800 30px/1.1 "Baloo 2",system-ui;margin:0}
-  .r{display:inline-block;margin:10px 0 18px;padding:6px 14px;border-radius:999px;background:${girl ? "#FFE3EE" : "#E2F2FF"};color:${girl ? "#C2185B" : "#1565C0"};font-weight:800}
-  table{width:100%;border-collapse:collapse;font-size:14px}th{text-align:start;font-size:12px;text-transform:uppercase;color:#6E6380;border-bottom:2px solid #EADFD0;padding:8px 6px}
-  td{padding:9px 6px;border-bottom:1px solid #F1E8DA}tr.p td{background:#FFF7DD;font-weight:800}.f{margin-top:22px;font-size:12px;color:#6E6380}
-  @media print{body{margin:14mm}button{display:none}}</style></head><body>
-  <h1>${esc(title)}</h1><div class="r">${girl ? S.girl_big : S.boy_big} · ${esc(fmtDate(m.partyAt))}</div>
-  <table><thead><tr><th>${S.pdf_name}</th><th>${S.pdf_pick}</th><th>${S.v_birth}</th><th>${S.v_weight}</th><th>${S.v_letter}</th></tr></thead><tbody>${rows}</tbody></table>
-  ${Object.values(R.wall || {}).filter(w => w.msg).length ? `<h2 style="font:800 22px 'Baloo 2',system-ui;margin:26px 0 8px">💌 ${S.w_title}</h2>` + Object.values(R.wall).filter(w => w.msg).sort((a, b) => a.at - b.at).map(w => `<p style="margin:0 0 10px;padding:10px 14px;border-radius:12px;background:#FFF8EE"><b>${esc(w.name)}</b><br>${esc(w.msg)}</p>`).join("") : ""}
-  ${Object.values(R.wall || {}).filter(w => w.nm).length ? `<h2 style="font:800 22px 'Baloo 2',system-ui;margin:26px 0 8px">💡 ${S.r_names}</h2><p>` + Object.values(R.wall).filter(w => w.nm).map(w => `<b>${esc(w.nm)}</b> (${esc(w.name)})`).join(" · ") + `</p>` : ""}
-  <p class="f">PinkOrBlue · anbertech.github.io/PinkOrBlue</p>
-  <button onclick="print()" style="margin-top:16px;padding:12px 18px;border-radius:12px;border:0;background:#F2B93B;font-weight:800">📄 ${S.r_pdf}</button>
-  <script>window.onload=function(){setTimeout(function(){print()},400)}<\/script></body></html>`;
+// ---------------------------------------------------------------- büyük ekran
+// Evdeki parti için: salonu TV'ye ya da projeksiyona yansıtılacak sade bir görünümde gösterir; gelenler QR kodu okutup
+// telefonundan katılır. Yalnız okur (oy, isim, yazma yok). Açılış başlayınca şov ve sonuç her zamanki gibi oynar.
+const tvStore = {
+  get: (id) => { try { return sessionStorage.getItem("pob_tv_" + id) === "1"; } catch (e) { return false; } },
+  set: (id, on) => { try { if (on) sessionStorage.setItem("pob_tv_" + id, "1"); else sessionStorage.removeItem("pob_tv_" + id); } catch (e) {} }
+};
+const TV_CSS = `body.tv .top,body.tv footer.mini,body.tv .seo{display:none}body.tv.app-page main{max-width:1500px;padding:1vh 3vw 2vh}
+.tv .room-head{padding-top:0}.tv .room-title{font-size:clamp(1.6rem,4.2vw,3.4rem)}.tv .parents{font-size:clamp(1rem,2.2vw,1.8rem)}.tv .cd{font-size:clamp(1rem,2vw,1.6rem)}
+.tv-grid{display:grid;gap:3vmin;align-items:center;margin-top:1vh}.tv-qr{text-align:center}
+.tv-code{width:min(72vw,42vh,520px);margin:0 auto;padding:1.2vmin;background:#fff;border-radius:24px;box-shadow:var(--sh-2)}.tv-code svg{display:block;width:100%;height:auto;border-radius:12px}
+.tv-scan{font:800 clamp(1.2rem,2.6vw,2.2rem)/1.2 var(--f-head);margin:14px 0 4px}.tv-url{margin:0;color:var(--ink-muted);font-size:clamp(.8rem,1.3vw,1.1rem);word-break:break-all}
+.tv .sky-stat{font-size:clamp(1rem,2vw,1.7rem)}.tv-bar{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:2vh;opacity:.8}
+@media(min-width:900px){.tv-grid{grid-template-columns:minmax(300px,38%) 1fr}.tv .sky{zoom:1.6;min-height:22vh}}@media(min-width:1600px){.tv .sky{zoom:2.1;min-height:17vh}}@media(min-width:900px) and (max-height:800px){.tv .sky{zoom:1.25}.tv-scan{margin-top:8px}}`;
+function tvCard() {
+  return `<section class="card share-mini"><div class="row"><div><b>📺 ${S.tv_h}</b><p class="muted small">${S.tv_p}</p></div>
+    <button class="btn" data-act="tv">${S.tv_btn}</button></div></section>`;
+}
+function enterTv() { const R = room; if (!R) return; R.tv = true; tvStore.set(R.id, true); track("buyuk-ekran"); render(); try { scrollTo({ top: 0, left: 0, behavior: "instant" }); } catch (e) { scrollTo(0, 0); } }
+function exitTv() {
+  const R = room; if (!R) return;
+  R.tv = false; tvStore.set(R.id, false);
+  if (document.fullscreenElement) document.exitFullscreen?.().catch(() => {});
+  if (/[#?&]tv=1/.test(location.hash)) history.replaceState(null, "", INVITE + "#r=" + R.id);
+  render();
+}
+function renderTv() {
+  const R = room, m = R.meta, ps = people(), voters = ps.filter(p => !p.keeper);
+  const votedN = voters.filter(p => p.voted).length, onN = ps.filter(p => p.online).length, url = roomUrl(R.id);
+  const sig = ps.map(p => `${p.uid}${+p.voted}${+p.online}${+p.keeper}`).join("|");
+  app.innerHTML = `<div class="tv">
+  ${headHtml(m, S.lobby_eyebrow)}
+  <div class="tv-grid">
+    <div class="tv-qr"><div class="tv-code">${qrSvg(url, { label: esc(S.share_h) })}</div><p class="tv-scan">📱 ${S.tv_scan}</p><p class="tv-url">${esc(url.replace(/^https?:\/\//, ""))}</p></div>
+    <div class="tv-room">
+      <section class="sky" data-n="${ps.length > 30 ? "l" : ps.length > 16 ? "m" : "s"}" data-sig="${esc(sig)}" aria-label="${S.lobby_sky}">${ps.map(balloonHtml).join("")}</section>
+      <p class="sky-stat"><b>${fmt(S.lobby_voted, votedN, voters.length)}</b> · ${fmt(S.lobby_online, onN)}</p>
+      ${m.musicAt ? `<p class="song-banner">🎵 ${S.fs_banner}</p>` : ""}
+    </div>
+  </div>
+  <div class="tv-bar">${running() ? "" : `<button class="btn" data-act="tvsound">🔊 ${S.sound_on}</button>`}${document.fullscreenEnabled ? `<button class="btn" data-act="tvfull">⛶ ${S.tv_full}</button>` : ""}<button class="btn" data-act="tvexit">✕ ${S.close}</button></div>
+  <style>${TV_CSS}</style></div>`;
+  app.querySelectorAll(".balloon").forEach(b => b.onclick = () => toast(b.dataset.tip));
+  const on = (name, fn) => { const el = app.querySelector(`[data-act="${name}"]`); if (el) el.onclick = fn; };
+  on("tvsound", () => { unlock(); setOn(true); paintSound(); setTimeout(render, 300); });
+  on("tvfull", () => { if (document.fullscreenElement) document.exitFullscreen?.(); else document.documentElement.requestFullscreen?.().catch(() => {}); });
+  on("tvexit", exitTv);
+}
+
+// ---------------------------------------------------------------- hatıra
+// Partinin tamamı tek parçada: uzun görsel (PNG) ve yazdırılabilir sayfa (PDF). Çizim keep.js'te.
+const DAY = 86400000;
+const expiryDay = (m) => dtf({ day: "numeric", month: "long" })?.format(new Date(m.expiresAt)) || fmtDate(m.expiresAt);
+function keepHtml(m, soon) {
+  return `<section class="res-card keep" id="keep">
+      <h2>🎁 ${S.mem_h}</h2><p class="muted small">${S.mem_p}</p>
+      <div class="keep-btns"><button class="btn btn-gold" data-act="kpng">🖼️ ${S.mem_png}</button><button class="btn" data-act="kpdf">📄 ${S.mem_pdf}</button></div>
+      <p class="small keep-exp${soon ? " soon" : ""}">⏳ ${esc(fmt(S.mem_expire, expiryDay(m)))}</p>
+      ${soon ? "" : `<button class="btn keep-rem" data-act="krem">🔔 ${S.mem_remind}</button>`}
+      <style>.keep-btns{display:flex;flex-wrap:wrap;gap:10px;margin:12px 0}.keep-btns .btn{flex:1 1 150px}.keep-exp{margin:0;color:var(--ink-muted)}.keep-exp.soon{color:#C23B22;font-weight:800}.keep-rem{margin-top:12px;width:100%}</style>
+    </section>`;
+}
+function keepData(R) {
+  const wall = Object.values(R.wall || {});
+  return { ...R.keep,
+    names: [...R.keep.list.filter(v => v.nm).map(v => ({ nm: v.nm, name: v.name })), ...wall.filter(w => w.nm).map(w => ({ nm: w.nm, name: w.name }))],
+    msgs: wall.filter(w => w.msg).sort((x, y) => (x.at || 0) - (y.at || 0)).map(w => ({ name: w.name, msg: w.msg })) };
+}
+const keepCtx = (R) => ({ S, fmt, esc, lang: LANG, dir: document.documentElement.dir || "ltr", parents: R.meta.parents || "", baby: babyOf(R.meta),
+  date: dtf({ day: "numeric", month: "long", year: "numeric" })?.format(new Date(R.meta.partyAt)) || fmtDate(R.meta.partyAt), pctFmt, shortDate, shortName });
+
+let keepBusy = false;
+async function saveKeepsake(R, btn) {
+  if (keepBusy) return; keepBusy = true;
+  btn.disabled = true; const old = btn.textContent; btn.textContent = S.wait;
+  try {
+    const cv = await keepsakeCanvas(keepData(R), keepCtx(R));
+    const blob = await new Promise(res => cv.toBlob(res, "image/png"));
+    const file = new File([blob], "pinkorblue-memory.png", { type: "image/png" });
+    // Telefonda paylaşım sayfası ("Görseli kaydet"), bilgisayarda doğrudan indirme
+    if (matchMedia("(pointer: coarse)").matches && navigator.canShare && navigator.canShare({ files: [file] })) {
+      try { await navigator.share({ files: [file] }); return; } catch (e) { if (e.name === "AbortError") return; }
+    }
+    const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = file.name;
+    document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+    toast(S.st_saved);
+  } catch (e) { console.error(e); toast(S.err_generic); }
+  finally { btn.disabled = false; btn.textContent = old; keepBusy = false; }
+}
+window.__pobKeep = async () => (await keepsakeCanvas(keepData(room), keepCtx(room))).toDataURL("image/png");   // test için
+
+function printKeepsake(R) {
   const w = window.open("", "_blank");
   if (!w) { toast(S.pdf_blocked); return; }
-  w.document.open(); w.document.write(html); w.document.close();
+  w.document.open(); w.document.write(keepsakeHtml(keepData(R), keepCtx(R))); w.document.close();
+}
+
+// Üyelik ve bildirim olmadığı için "silinmeden bir gün önce uyar" takvim hatırlatmasıyla yapılır
+function downloadKeepIcs(R) {
+  const m = R.meta, z = (d) => new Date(d).toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
+  const title = fmt(S.mem_expire, expiryDay(m)).replace(/[,;]/g, " "), url = roomUrl(R.id), at = m.expiresAt - DAY;
+  const ics = ["BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AnberTech//PinkOrBlue//TR", "BEGIN:VEVENT", "UID:" + R.id + "-keep@pinkorblue",
+    "DTSTAMP:" + z(Date.now()), "DTSTART:" + z(at), "DTEND:" + z(at + 1800000), "SUMMARY:PinkOrBlue: " + title,
+    "DESCRIPTION:" + url, "URL:" + url, "BEGIN:VALARM", "TRIGGER:PT0M", "ACTION:DISPLAY", "DESCRIPTION:" + title, "END:VALARM", "END:VEVENT", "END:VCALENDAR"].join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([ics], { type: "text/calendar" })); a.download = "pinkorblue-reminder.ics";
+  document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
 
 // ---------------------------------------------------------------- yönlendirme

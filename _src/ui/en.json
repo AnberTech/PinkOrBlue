@@ -218,5 +218,16 @@
  "fs_hint": "It plays for everyone at the same moment; start the reveal 10 seconds before it ends.",
  "fs_playing": "Final song playing, time left:",
  "fs_now": "Start now!",
- "fs_banner": "The final song is playing, the reveal is very close!"
+ "fs_banner": "The final song is playing, the reveal is very close!",
+ "mem_h": "Party keepsake",
+ "mem_p": "The result, who guessed what, the guesses and the messages on one page. Download it and keep it for years to come.",
+ "mem_png": "Download as image",
+ "mem_pdf": "Save as PDF",
+ "mem_expire": "This party will be deleted on %s. Download your keepsake before then.",
+ "mem_remind": "Remind me the day before it's deleted",
+ "tv_h": "Big screen and QR code",
+ "tv_p": "For guests in the room: mirror this screen to your TV and let everyone scan the QR code to join from their phone.",
+ "tv_btn": "Open big screen",
+ "tv_scan": "Scan with your phone and vote!",
+ "tv_full": "Full screen"
 }

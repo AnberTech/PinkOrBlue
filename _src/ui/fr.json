@@ -218,5 +218,16 @@
  "fs_hint": "Elle joue pour tout le monde en même temps ; lance la révélation 10 secondes avant la fin.",
  "fs_playing": "Dernière chanson, il reste :",
  "fs_now": "Lance maintenant !",
- "fs_banner": "La dernière chanson passe, la révélation approche !"
+ "fs_banner": "La dernière chanson passe, la révélation approche !",
+ "mem_h": "Souvenir de la fête",
+ "mem_p": "Le résultat, qui a dit quoi, les pronostics et les messages sur une seule page. Télécharge-la et garde-la pour la revoir ensemble dans quelques années.",
+ "mem_png": "Télécharger en image",
+ "mem_pdf": "Enregistrer en PDF",
+ "mem_expire": "Cette fête sera supprimée le %s. Télécharge ton souvenir avant cette date.",
+ "mem_remind": "Me rappeler la veille de la suppression",
+ "tv_h": "Grand écran et code QR",
+ "tv_p": "Pour les invités à la maison : affiche cet écran sur la télé pour que chacun scanne le code QR et participe depuis son téléphone.",
+ "tv_btn": "Ouvrir le grand écran",
+ "tv_scan": "Scanne avec ton téléphone et vote !",
+ "tv_full": "Plein écran"
 }

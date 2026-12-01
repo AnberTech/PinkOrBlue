@@ -219,6 +219,10 @@ def check(T, U, L):
             errs.append(f'legal/{c}: bölüm sayısı farklı')
     if errs:
         sys.exit('HATA:\n  ' + '\n  '.join(errs))
+    for c in U:   # engellemez, yalnız haber verir: İngilizcesiyle birebir aynı kalmış uzun metin büyük olasılıkla çevrilmemiştir
+        same = sorted(k for k in U[c] if c not in ('tr', 'en') and U[c][k] == U['en'][k] and len(U['en'][k]) >= 14 and ' ' in U['en'][k])
+        if same:
+            print(f'UYARI ui/{c}: çevrilmemiş olabilir: {" ".join(same)}')
 
 
 def head(c, title, desc, url, base, alts, noindex=False, og_img='og.jpg'):

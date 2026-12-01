@@ -218,5 +218,16 @@
  "fs_hint": "Ela toca para todos ao mesmo tempo; comece a revelação 10 segundos antes do fim.",
  "fs_playing": "Última música tocando, faltam:",
  "fs_now": "Comece agora!",
- "fs_banner": "A última música está tocando, a revelação está chegando!"
+ "fs_banner": "A última música está tocando, a revelação está chegando!",
+ "mem_h": "Lembrança da festa",
+ "mem_p": "O resultado, quem disse o quê, os palpites e as mensagens em uma só página. Baixe e guarde para reverem juntos daqui a alguns anos.",
+ "mem_png": "Baixar imagem",
+ "mem_pdf": "Salvar em PDF",
+ "mem_expire": "Esta festa será apagada em %s. Baixe sua lembrança antes dessa data.",
+ "mem_remind": "Lembrar um dia antes de ser apagada",
+ "tv_h": "Tela grande e código QR",
+ "tv_p": "Para os convidados em casa: espelhe esta tela na TV para que todos possam escanear o código QR e participar pelo próprio celular.",
+ "tv_btn": "Abrir tela grande",
+ "tv_scan": "Escaneie com o celular e vote!",
+ "tv_full": "Tela cheia"
 }

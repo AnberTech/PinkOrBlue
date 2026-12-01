@@ -218,5 +218,16 @@
  "fs_hint": "Lagu diputar bersamaan untuk semua; mulai reveal 10 detik sebelum lagu selesai.",
  "fs_playing": "Lagu terakhir diputar, sisa:",
  "fs_now": "Mulai sekarang!",
- "fs_banner": "Lagu terakhir sedang diputar, momen reveal sebentar lagi!"
+ "fs_banner": "Lagu terakhir sedang diputar, momen reveal sebentar lagi!",
+ "mem_h": "Kenang-kenangan pesta",
+ "mem_p": "Hasil, siapa bilang apa, tebakan, dan pesan dalam satu halaman. Unduh dan simpan untuk dilihat bersama lagi bertahun-tahun nanti.",
+ "mem_png": "Unduh sebagai gambar",
+ "mem_pdf": "Simpan sebagai PDF",
+ "mem_expire": "Pesta ini akan dihapus pada %s. Unduh kenang-kenanganmu sebelum tanggal itu.",
+ "mem_remind": "Ingatkan sehari sebelum dihapus",
+ "tv_h": "Layar besar dan kode QR",
+ "tv_p": "Untuk tamu di rumah: tampilkan layar ini di TV agar semua orang bisa memindai kode QR dan bergabung lewat ponsel mereka.",
+ "tv_btn": "Buka layar besar",
+ "tv_scan": "Pindai dengan ponselmu dan pilih!",
+ "tv_full": "Layar penuh"
 }

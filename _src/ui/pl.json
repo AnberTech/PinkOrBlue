@@ -218,5 +218,16 @@
  "fs_hint": "Gra u wszystkich jednocześnie; zacznij odsłonięcie 10 sekund przed końcem.",
  "fs_playing": "Gra ostatnia piosenka, zostało:",
  "fs_now": "Startuj teraz!",
- "fs_banner": "Gra ostatnia piosenka, odsłonięcie już za chwilę!"
+ "fs_banner": "Gra ostatnia piosenka, odsłonięcie już za chwilę!",
+ "mem_h": "Pamiątka z imprezy",
+ "mem_p": "Wynik, kto co powiedział, typy i wiadomości na jednej stronie. Pobierz ją i zachowaj, by po latach wrócić do niej razem.",
+ "mem_png": "Pobierz obraz",
+ "mem_pdf": "Zapisz jako PDF",
+ "mem_expire": "Ta impreza zostanie usunięta %s. Pobierz pamiątkę przed tą datą.",
+ "mem_remind": "Przypomnij dzień przed usunięciem",
+ "tv_h": "Duży ekran i kod QR",
+ "tv_p": "Dla gości w domu: wyświetl ten ekran na telewizorze, aby każdy mógł zeskanować kod QR i dołączyć ze swojego telefonu.",
+ "tv_btn": "Otwórz duży ekran",
+ "tv_scan": "Zeskanuj telefonem i zagłosuj!",
+ "tv_full": "Pełny ekran"
 }

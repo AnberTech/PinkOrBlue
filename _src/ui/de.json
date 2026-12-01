@@ -218,5 +218,16 @@
  "fs_hint": "Er läuft bei allen gleichzeitig; starte das Reveal 10 Sekunden vor dem Ende.",
  "fs_playing": "Letzter Song läuft, noch:",
  "fs_now": "Jetzt starten!",
- "fs_banner": "Der letzte Song läuft – gleich ist es so weit!"
+ "fs_banner": "Der letzte Song läuft – gleich ist es so weit!",
+ "mem_h": "Erinnerung an die Party",
+ "mem_p": "Das Ergebnis, wer was gesagt hat, die Tipps und die Nachrichten auf einer Seite. Lade sie herunter und bewahre sie auf, um sie euch Jahre später gemeinsam anzusehen.",
+ "mem_png": "Als Bild herunterladen",
+ "mem_pdf": "Als PDF speichern",
+ "mem_expire": "Diese Party wird am %s gelöscht. Lade deine Erinnerung bis dahin herunter.",
+ "mem_remind": "Einen Tag vor dem Löschen erinnern",
+ "tv_h": "Großbild und QR-Code",
+ "tv_p": "Für die Gäste vor Ort: Übertrage diesen Bildschirm auf den Fernseher. Alle können den QR-Code scannen und mit ihrem Handy mitmachen.",
+ "tv_btn": "Großbild öffnen",
+ "tv_scan": "Mit dem Handy scannen und abstimmen!",
+ "tv_full": "Vollbild"
 }

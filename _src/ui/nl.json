@@ -218,5 +218,16 @@
  "fs_hint": "Het speelt bij iedereen tegelijk; start de onthulling 10 seconden voor het einde.",
  "fs_playing": "Laatste nummer speelt, nog:",
  "fs_now": "Nu starten!",
- "fs_banner": "Het laatste nummer speelt, de onthulling komt eraan!"
+ "fs_banner": "Het laatste nummer speelt, de onthulling komt eraan!",
+ "mem_h": "Herinnering aan het feest",
+ "mem_p": "De uitslag, wie wat zei, de voorspellingen en de berichten op één pagina. Download en bewaar deze om er jaren later samen op terug te kijken.",
+ "mem_png": "Als afbeelding downloaden",
+ "mem_pdf": "Opslaan als pdf",
+ "mem_expire": "Dit feest wordt op %s verwijderd. Download je herinnering vóór die datum.",
+ "mem_remind": "Herinner me een dag voor verwijdering",
+ "tv_h": "Groot scherm en QR-code",
+ "tv_p": "Voor de gasten thuis: toon dit scherm op je tv, zodat iedereen de QR-code kan scannen en met de eigen telefoon kan meedoen.",
+ "tv_btn": "Groot scherm openen",
+ "tv_scan": "Scan met je telefoon en stem!",
+ "tv_full": "Volledig scherm"
 }
