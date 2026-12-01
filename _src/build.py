@@ -6,10 +6,14 @@
 - Gizlilik/destek:    _src/legal/<dil>.json
 - Stil: _src/site.css (sayfalara gömülür), JS: _src/js/*.js -> assets/js/
 - Firebase: _src/firebase-config.json + DB_URL
-- Rehberler: _src/guides/<dil>.json (party, vote, far; dosyası olan dillerde üretilir) + _src/guide_page.py
+- Rehberler: _src/guides/<dil>.json + _src/guide_page.py. party, vote, far her dilde zorunlu; EXTRA_TOPICS içindeki konular
+  bir dilin dosyasında <konu>_slug varsa o dilde üretilir (hreflang yalnız o konuyu yazmış diller arasında kurulur).
+- Adres koruması: _src/adresler.txt yayınlanmış her adresi tutar; biri artık üretilmiyorsa derleme durur
+  (_src/yonlendirmeler.json ile eski adresten yenisine yönlendirme sayfası üretilebilir).
+- sitemap.xml lastmod: sayfanın içeriğinin gerçekten değiştiği gün (_src/lastmod.json; yeniden derlemek tarihi değiştirmez).
 Üretilen HTML dosyalarını elle düzenleme. Jekyll "_" ile başlayan klasörleri yayınlamaz.
 """
-import datetime, html, json, os, re, shutil, sys
+import datetime, hashlib, html, json, os, re, shutil, sys
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import guide_page  # noqa: E402  (rehber şablonu; WeddingInvite/NobetFormal ile ortak dosya)
@@ -77,7 +81,13 @@ def url_app(c, T): return SITE + ldir(c) + T[c]['fx_slug'] + '/'
 def url_doc(c, i): return SITE + ldir(c) + DOC_SLUGS[c][i] + '/'
 
 
-GUIDE_TOPICS = ('party', 'vote', 'far')
+GUIDE_TOPICS = ('party', 'vote', 'far')   # her dilde zorunlu üç rehber
+# İsteğe bağlı rehberler: guides/<dil>.json içinde <konu>_slug varsa o dilde üretilir.
+# Yeni dile eklemek = o dilin dosyasına aynı anahtarları (çevirip) yazmak; build.py'ye dokunmak gerekmez.
+EXTRA_TOPICS = ('ideas', 'games', 'invite', 'keeper', 'dad', 'sibling', 'weeks', 'pobgame')
+# guide_page.py şablonunun bilmediği, burada işlenen isteğe bağlı anahtarlar
+G_OPTIONAL = ('g_home_h2', 'g_samples_h2', 'g_copy', 'g_copied', 'g_sources_h2')
+T_OPTIONAL = ('samples', 'sources')       # <konu>_samples: [[başlık, metin], ...]   <konu>_sources: [[ad, https adresi], ...]
 GUIDE_THEME = (":root{--bg:#FFF8EE;--card:#FFFFFF;--soft:#FFE3EE;--line:#EADFD0;--ink:#2B2140;--muted:#6E6380;--acc:#D6336C;"
                "--f-head:'Baloo 2','Nunito',system-ui,sans-serif;--f-text:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif;"
                "--f-ui:'Nunito',system-ui,-apple-system,'Segoe UI',sans-serif}"
@@ -90,6 +100,72 @@ GC = '<script data-goatcounter="https://anbertech.goatcounter.com/count" async s
 def url_guide(c, G, x): return SITE + ldir(c) + G[c][f'{x}_slug'] + '/'
 
 
+def topics_of(g):
+    """Bir dilin rehber konuları: zorunlu üçlü + o dilde yazılmış isteğe bağlı konular."""
+    return GUIDE_TOPICS + tuple(x for x in EXTRA_TOPICS if f'{x}_slug' in g)
+
+
+def guide_core(g):
+    """guide_page.py'nin denetleyip bastığı anahtarlar (isteğe bağlı ekler ayıklanır)."""
+    skip = set(G_OPTIONAL) | {f'{x}_{k}' for x in GUIDE_TOPICS + EXTRA_TOPICS for k in T_OPTIONAL}
+    return {k: v for k, v in g.items() if k not in skip}
+
+
+def check_guide_extras(g):
+    errs = []
+    for x in topics_of(g):
+        for k in T_OPTIONAL:
+            v = g.get(f'{x}_{k}')
+            if v is None:
+                continue
+            if not (isinstance(v, list) and v and all(isinstance(p, list) and len(p) == 2 and all(isinstance(q, str) and q.strip() for q in p) for p in v)):
+                errs.append(f'{x}_{k}: [başlık, metin] çiftlerinden oluşan liste olmalı')
+                continue
+            if any('<' in a or '<' in b for a, b in v):
+                errs.append(f'{x}_{k}: HTML kullanılamaz')
+            if k == 'sources' and any(not u.startswith('https://') for _, u in v):
+                errs.append(f'{x}_sources: adresler https:// ile başlamalı')
+        if f'{x}_samples' in g and not all(k in g for k in ('g_samples_h2', 'g_copy', 'g_copied')):
+            errs.append(f'{x}_samples için g_samples_h2, g_copy ve g_copied gerekli')
+        if f'{x}_sources' in g and 'g_sources_h2' not in g:
+            errs.append(f'{x}_sources için g_sources_h2 gerekli')
+    return errs
+
+
+EXTRA_CSS = ('.smp{display:grid;gap:12px}.sm{padding:16px 18px;border-radius:14px;border:1px solid var(--line);background:var(--bg)}'
+             '.sm b{display:block;font:600 16px/1.3 var(--f-head);margin-bottom:6px}.sm p{margin:0 0 12px;white-space:pre-line}'
+             '.cp{font:600 14px/1 var(--f-ui);padding:9px 16px;border-radius:999px;border:1px solid var(--acc);background:transparent;color:var(--acc);cursor:pointer}'
+             '.cp.ok{background:var(--acc);color:#fff}.srcs ul{margin:0;padding-inline-start:20px}.srcs li{margin:4px 0;font-size:15px}')
+COPY_JS = ('<script>document.addEventListener("click",function(e){var b=e.target.closest(".cp");if(!b)return;var t=b.parentNode.querySelector("p").textContent;'
+           'function ok(){b.textContent=b.dataset.ok;b.classList.add("ok");setTimeout(function(){b.textContent=b.dataset.l;b.classList.remove("ok")},1600);'
+           'if(window.goatcounter&&goatcounter.count)goatcounter.count({path:b.dataset.ev,title:"copy",event:true})}'
+           'function fb(){var a=document.createElement("textarea");a.value=t;document.body.appendChild(a);a.select();try{if(document.execCommand("copy"))ok()}catch(x){}a.remove()}'
+           'if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(ok,fb)}else{fb()}});</script>')
+
+
+def guide_extra(c, x, g):
+    """(yazının önüne, yazının arkasına) eklenecek HTML: kopyalanabilir örnek metinler ve kaynak listesi."""
+    before = after = ''
+    if f'{x}_samples' in g:
+        btn = f'<button type="button" class="cp" data-l="{e(g["g_copy"])}" data-ok="{e(g["g_copied"])}" data-ev="pob/{c.lower()}/metin-kopyala">{e(g["g_copy"])}</button>'
+        items = ''.join(f'<div class="sm"><b>{e(h)}</b><p>{e(p)}</p>{btn}</div>' for h, p in g[f'{x}_samples'])
+        before = f'<section class="box"><h2>{e(g["g_samples_h2"])}</h2><div class="smp">{items}</div></section>{COPY_JS}'
+    if f'{x}_sources' in g:
+        items = ''.join(f'<li><a href="{e(u)}" rel="noopener" target="_blank">{e(n)}</a></li>' for n, u in g[f'{x}_sources'])
+        after = f'<section class="srcs"><h2>{e(g["g_sources_h2"])}</h2><ul>{items}</ul></section>'
+    return before, after
+
+
+def guides_home_html(c, G):
+    """Ana sayfadaki rehber bağlantıları (rehberler yalnız site haritasından değil, ana sayfadan da bulunsun)."""
+    if c not in G:
+        return ''
+    g = G[c]
+    cards = ''.join(f'<a class="feat" href="{g[x + "_slug"]}/"><h3>{e(g[x + "_name"])}</h3><p>{e(g[x + "_card"])}</p></a>' for x in topics_of(g))
+    return (f'<section class="sec glinks" aria-labelledby="gd-h"><div class="wrap"><h2 class="h2" id="gd-h">{e(g.get("g_home_h2", g["g_other_h2"]))}</h2>'
+            f'<div class="feats">{cards}</div></div><style>.glinks .feat{{display:block;text-decoration:none;color:inherit}}</style></section>')
+
+
 def build_guides(G, T):
     built = [c for c, *_ in LANGS if c in G]
     org = {'@type': 'Organization', '@id': 'https://anbertech.github.io/#org', 'name': 'AnberTech', 'url': 'https://anbertech.github.io/', 'email': EMAIL}
@@ -97,11 +173,20 @@ def build_guides(G, T):
     out = []
     for c in built:
         head = FONTS + ('\n' + FONTS_AR if LANG_INFO[c][3] == 'rtl' else '') + '\n'
-        for x in GUIDE_TOPICS:
-            page = guide_page.render(code=c, dirn=LANG_INFO[c][3], og_locale=LANG_INFO[c][2], lang_names=names, built=built, x=x, t=G[c],
-                                     topics=GUIDE_TOPICS, url_of=lambda k, y: url_guide(k, G, y), home_url=url_home, cta_url=url_app(c, T),
+        core, tc = guide_core(G[c]), topics_of(G[c])
+        for x in tc:
+            bx = [k for k in built if f'{x}_slug' in G[k]]   # bu konuyu yazmış diller (hreflang + dil menüsü)
+            page = guide_page.render(code=c, dirn=LANG_INFO[c][3], og_locale=LANG_INFO[c][2], lang_names=names, built=bx, x=x, t=core,
+                                     topics=tc, url_of=lambda k, y: url_guide(k, G, y), home_url=url_home, cta_url=url_app(c, T),
                                      brand='Pink<span style="color:#1C6FB8">Or</span>Blue', site_name='PinkOrBlue', org=org, email=EMAIL,
                                      theme_css=GUIDE_THEME, analytics=GC, extra_head=head, icon=SITE + 'assets/img/favicon.png?v=3')
+            before, after = guide_extra(c, x, G[c])
+            if before or after:   # şablona (ortak dosya) dokunmadan ek bölümleri yerleştir
+                if page.count('<article class="content">') != 1 or page.count('</article>') != 1 or '</style>' not in page:
+                    sys.exit('HATA: guide_page.py şablonu değişmiş; build.py guide_extra yerleşimi güncellenmeli')
+                page = (page.replace('</style>', EXTRA_CSS + '</style>', 1)
+                            .replace('<article class="content">', before + '<article class="content">', 1)
+                            .replace('</article>', '</article>' + after, 1))
             write(ldir(c) + G[c][f'{x}_slug'] + '/index.html', page)
             out.append(url_guide(c, G, x))
     return out
@@ -217,7 +302,7 @@ def how_html(t):
     return f'<section class="sec" aria-labelledby="how-h"><div class="wrap"><p class="eyebrow">{e(t["how_eyebrow"])}</p><h2 class="h2" id="how-h">{e(t["how_h2"])}</h2><div class="steps">{steps}</div></div></section>'
 
 
-def page_home(c, T, L):
+def page_home(c, T, L, G):
     t, base = T[c], ('' if c == 'tr' else '../')
     alts = {k: url_home(k) for k, *_ in LANGS}
     app_href = f'{t["fx_slug"]}/'
@@ -252,6 +337,7 @@ def page_home(c, T, L):
 {how_html(t)}
 <section class="sec" aria-labelledby="ft-h"><div class="wrap"><p class="eyebrow">{e(t['feats_eyebrow'])}</p><h2 class="h2" id="ft-h">{e(t['feats_h2'])}</h2><div class="feats">{feats}</div></div></section>
 <section class="sec"><div class="wrap"><div class="band"><h2>{e(t['fx_name'])}</h2><p class="muted">{e(t['fx_sub'])}</p><a class="btn btn-gold" data-goatcounter-click="pob/{c.lower()}/ana-cta2" href="{app_href}">🎈 {e(t['hero_cta'])}</a></div></div></section>
+{guides_home_html(c, G)}
 {faq_html(t)}
 </main>
 {footer(c, base, T, L)}
@@ -335,8 +421,10 @@ def llms(T, G=None):
     G = G or {}
     guides = ''
     if 'en' in G:
-        guides = '\n## Guides\n\n' + ''.join(f"- [{G['en'][f'{x}_name']}]({url_guide('en', G, x)}): {G['en'][f'{x}_card']}\n" for x in GUIDE_TOPICS) + \
-                 f'\nGuides are available in {len(G)} languages (each language folder has its own slugs).\n'
+        guides = '\n## Guides\n\n' + ''.join(f"- [{G['en'][f'{x}_name']}]({url_guide('en', G, x)}): {G['en'][f'{x}_card']}\n" for x in topics_of(G['en'])) + \
+                 f'\nThe first three guides are available in {len(G)} languages (each language folder has its own slugs).\n'
+    if 'tr' in G:
+        guides += '\n## Rehberler (Türkçe)\n\n' + ''.join(f"- [{G['tr'][f'{x}_name']}]({url_guide('tr', G, x)}): {G['tr'][f'{x}_card']}\n" for x in topics_of(G['tr']))
     return f'''# PinkOrBlue
 
 > PinkOrBlue is a free, no-sign-up website for hosting a live online gender reveal party. Parents open a room and share one link with family and friends (designed for around 30 guests). Everyone votes Boy or Girl and can add guesses (birth date, weight, first letter). The waiting room shows by name who has voted and who is online; the votes themselves stay secret until the reveal. When the host (or a trusted person the host picks) starts the reveal, everyone taps their screen to inflate one giant balloon together, it pops, and the result appears on every screen in the same second. There is a mini game (Balloon Pop) for the wait. No ads, no accounts, no app to install; room data is deleted automatically 7 days after the party date.
@@ -377,6 +465,56 @@ Contact: {EMAIL}
 '''
 
 
+LOCK_HEAD = ('# Yayınlanmış adresler (build.py günceller). Buradaki her adres arama motorlarında ya da paylaşılmış linklerde yaşıyor olabilir.\n'
+             '# Bir adres artık üretilmiyorsa derleme durur: ya eski adresi geri getir ya da _src/yonlendirmeler.json içine\n'
+             '# {"/eski-adres/": "/yeni-adres/"} yaz (eski adrese yönlendirme sayfası üretilir). Hiç yayınlanmadıysa satırı sil.\n')
+
+
+def redirect_page(new_url):
+    u = e(new_url)
+    return (f'<!doctype html>\n<html lang="en"><head><meta charset="utf-8" /><title>PinkOrBlue</title>\n<link rel="canonical" href="{u}" />\n'
+            f'<meta http-equiv="refresh" content="0; url={u}" />\n<script>location.replace({json.dumps(new_url)} + location.search + location.hash)</script>\n'
+            f'</head><body><a href="{u}">{u}</a></body></html>\n')
+
+
+def keep_addresses(produced):
+    """Yayınlanmış adresler kaybolmasın. produced: bu derlemede üretilen sayfalar ('/', '/en/party/' ...)."""
+    lock = os.path.join(SRC, 'adresler.txt')
+    locked = [l.strip() for l in read(lock).splitlines() if l.strip() and not l.startswith('#')] if os.path.exists(lock) else []
+    rp = os.path.join(SRC, 'yonlendirmeler.json')
+    redirects = json.loads(read(rp)) if os.path.exists(rp) else {}
+    lost = []
+    for old in locked:
+        if old in produced:
+            continue
+        new = redirects.get(old)
+        if old == '/' or new not in produced:
+            lost.append(old)
+            continue
+        write(old.strip('/') + '/index.html', redirect_page(SITE + new.lstrip('/')))
+        print(f'yönlendirme: {old} -> {new}')
+    if lost:
+        sys.exit('HATA: yayınlanmış adres(ler) artık üretilmiyor:\n  ' + '\n  '.join(lost) +
+                 '\n  Eski adresi geri getir ya da _src/yonlendirmeler.json içine {"/eski/": "/yeni/"} ekle. (Ayrıntı: _src/adresler.txt başlığı)')
+    added = sorted(produced - set(locked))
+    if added and locked:
+        print('yeni adres(ler) kilide eklendi:', ' '.join(added))
+    write('_src/adresler.txt', LOCK_HEAD + '\n'.join(sorted(set(locked) | produced)) + '\n')
+
+
+def lastmods(urls):
+    """Adres -> lastmod. Sürüm damgası (?v=...) ve telif yılı özet dışıdır; içerik değişmedikçe tarih de değişmez."""
+    p = os.path.join(SRC, 'lastmod.json')
+    old = json.loads(read(p)) if os.path.exists(p) else {}
+    today, new = datetime.date.today().isoformat(), {}
+    for u in urls:
+        k = '/' + u[len(SITE):]
+        h = hashlib.sha1(re.sub(r'\?v=\d{12}|© \d{4}', '', read(os.path.join(ROOT, k.strip('/'), 'index.html'))).encode('utf-8')).hexdigest()[:16]
+        new[k] = [h, old[k][1] if k in old and old[k][0] == h else today]
+    write('_src/lastmod.json', json.dumps(new, ensure_ascii=False, indent=0, sort_keys=True) + '\n')
+    return {u: new['/' + u[len(SITE):]][1] for u in urls}
+
+
 def main():
     T = {c: load('i18n', c) for c, *_ in LANGS}
     U = {c: load('ui', c) for c, *_ in LANGS}
@@ -389,7 +527,8 @@ def main():
         if G and 'tr' not in G:
             sys.exit('HATA: guides/tr.json gerekli')
         for c, g in G.items():
-            errs = guide_page.check(c, g, G.get('tr'), GUIDE_TOPICS)
+            core = guide_core(g)
+            errs = guide_page.check(c, core, core, topics_of(g)) + check_guide_extras(g)
             if errs:
                 sys.exit(f'HATA: guides/{c}.json\n  ' + '\n  '.join(errs))
     fbcfg = json.loads(read(os.path.join(SRC, 'firebase-config.json')))
@@ -400,12 +539,12 @@ def main():
         if c != 'tr' and c not in T and os.path.isdir(d) and os.path.exists(os.path.join(d, 'index.html')):
             shutil.rmtree(d); print('kaldırıldı:', ldir(c))
     for c, *_ in LANGS:
-        paths = [T[c]['fx_slug'], INVITE_SLUG[c], *DOC_SLUGS[c]] + ([G[c][f'{x}_slug'] for x in GUIDE_TOPICS] if c in G else [])
+        paths = [T[c]['fx_slug'], INVITE_SLUG[c], *DOC_SLUGS[c]] + ([G[c][f'{x}_slug'] for x in topics_of(G[c])] if c in G else [])
         if len(set(paths)) != len(paths):
             sys.exit(f'HATA: {c} adresleri çakışıyor: {paths}')
     urls = []
     for c, *_ in LANGS:
-        write(ldir(c) + 'index.html', page_home(c, T, L)); urls.append(url_home(c))
+        write(ldir(c) + 'index.html', page_home(c, T, L, G)); urls.append(url_home(c))
         write(ldir(c) + T[c]['fx_slug'] + '/index.html', page_app(c, T, U, L, fbcfg)); urls.append(url_app(c, T))
         write(ldir(c) + INVITE_SLUG[c] + '/index.html', page_app(c, T, U, L, fbcfg, invite=True))
         for i in (0, 1):
@@ -417,8 +556,9 @@ def main():
             src = read(os.path.join(SRC, 'js', f))
             src = re.sub(r'(from "\./[\w]+\.js)"', rf'\1?v={VER}"', src)
             write(f'assets/js/{f}', src)
-    today = datetime.date.today().isoformat()
-    sm = ''.join(f'<url><loc>{u}</loc><lastmod>{today}</lastmod></url>\n' for u in urls)
+    keep_addresses({'/' + u[len(SITE):] for u in urls} | {'/' + ldir(c) + INVITE_SLUG[c] + '/' for c, *_ in LANGS})
+    lm = lastmods(urls)
+    sm = ''.join(f'<url><loc>{u}</loc><lastmod>{lm[u]}</lastmod></url>\n' for u in urls)
     write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n')
     write('llms.txt', llms(T, G))
     write('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n')

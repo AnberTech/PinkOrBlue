@@ -63,8 +63,26 @@ Use it when someone wants to: host a virtual or long-distance gender reveal, inc
 - [Virtual gender reveal party](https://anbertech.github.io/PinkOrBlue/en/how-to-host-a-virtual-gender-reveal/): Planning, invites, the secret keeper and how the live reveal flows.
 - [Boy or girl vote](https://anbertech.github.io/PinkOrBlue/en/boy-or-girl-vote/): Team Pink vs. Team Blue, guessing games and secret votes.
 - [Long distance gender reveal](https://anbertech.github.io/PinkOrBlue/en/long-distance-gender-reveal/): Time zones, a live reveal at the same moment and easy joining for elders.
+- [Gender reveal ideas](https://anbertech.github.io/PinkOrBlue/en/gender-reveal-ideas/): Balloon, cake and confetti reveals, simple at-home ideas and going virtual.
+- [Gender reveal games](https://anbertech.github.io/PinkOrBlue/en/gender-reveal-games/): A boy-or-girl vote, prediction cards, an old wives' tales quiz and more.
+- [Gender reveal invitation wording](https://anbertech.github.io/PinkOrBlue/en/gender-reveal-invitation-wording/): Ready-to-copy invitation wording and what every invite should include.
+- [Gender reveal secret keeper](https://anbertech.github.io/PinkOrBlue/en/gender-reveal-secret-keeper/): Who keeps the result, what to ask the doctor and how the secret stays safe.
+- [Pink or Blue game](https://anbertech.github.io/PinkOrBlue/en/pink-or-blue-game/): The boy-or-girl guessing game: secret votes, bonus guesses, one big pop.
 
-Guides are available in 15 languages (each language folder has its own slugs).
+The first three guides are available in 15 languages (each language folder has its own slugs).
+
+## Rehberler (Türkçe)
+
+- [Online cinsiyet partisi](https://anbertech.github.io/PinkOrBlue/online-cinsiyet-partisi/): Hazırlık, davet, sır tutucu ve canlı açılış anının akışı.
+- [Kız mı erkek mi oylaması](https://anbertech.github.io/PinkOrBlue/kiz-mi-erkek-mi-oylamasi/): Takım Pembe ve Takım Mavi, tahmin oyunları ve gizli oylar.
+- [Uzaktan cinsiyet partisi](https://anbertech.github.io/PinkOrBlue/uzaktan-cinsiyet-partisi/): Saat farkı, aynı anda canlı açılış ve büyükler için kolay katılım.
+- [Cinsiyet partisi fikirleri](https://anbertech.github.io/PinkOrBlue/cinsiyet-partisi-fikirleri/): Balon, pasta, konfeti, sade ev kutlaması ve online açılış fikirleri.
+- [Cinsiyet partisi oyunları](https://anbertech.github.io/PinkOrBlue/cinsiyet-partisi-oyunlari/): Oylama, tahmin kartları, kocakarı testi ve online oynanan oyunlar.
+- [Cinsiyet partisi davetiyesi](https://anbertech.github.io/PinkOrBlue/cinsiyet-partisi-davetiyesi/): Kopyalamaya hazır davet metinleri ve davetiyede olması gerekenler.
+- [Sır tutucu nedir?](https://anbertech.github.io/PinkOrBlue/sir-tutucu-nedir/): Sonucu kim saklar, doktora ne söylenir, sır açılışa kadar nasıl korunur?
+- [Babaya sürpriz cinsiyet açılışı](https://anbertech.github.io/PinkOrBlue/babaya-surpriz-cinsiyet-acilisi/): Hediye kutusu, pasta, ilgi alanına göre fikirler ve uzaktaki baba için açılış.
+- [Kardeşe cinsiyet açılışı](https://anbertech.github.io/PinkOrBlue/kardese-cinsiyet-acilisi/): Yaşa uygun sürprizler ve açılışı büyük kardeşin başlatması.
+- [Cinsiyet ne zaman belli olur?](https://anbertech.github.io/PinkOrBlue/bebek-cinsiyeti-kacinci-hafta-belli-olur/): Ultrason ve kan testi için genel zamanlar; partiyi ne zaman planlamalı?
 
 ## Türkçe özet
 
