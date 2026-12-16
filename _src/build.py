@@ -179,7 +179,7 @@ def build_guides(G, T):
             page = guide_page.render(code=c, dirn=LANG_INFO[c][3], og_locale=LANG_INFO[c][2], lang_names=names, built=bx, x=x, t=core,
                                      topics=tc, url_of=lambda k, y: url_guide(k, G, y), home_url=url_home, cta_url=url_app(c, T),
                                      brand='Pink<span style="color:#1C6FB8">Or</span>Blue', site_name='PinkOrBlue', org=org, email=EMAIL,
-                                     theme_css=GUIDE_THEME, analytics=GC, extra_head=head, icon=SITE + 'assets/img/favicon.png?v=3')
+                                     theme_css=GUIDE_THEME, analytics=GC, extra_head=head, icon=SITE + 'assets/img/favicon.png?v=4')
             before, after = guide_extra(c, x, G[c])
             if before or after:   # şablona (ortak dosya) dokunmadan ek bölümleri yerleştir
                 if page.count('<article class="content">') != 1 or page.count('</article>') != 1 or '</style>' not in page:
@@ -237,8 +237,8 @@ def head(c, title, desc, url, base, alts, noindex=False, og_img='og.jpg'):
 {'<meta name="robots" content="noindex" />' if noindex else ''}
 <meta name="theme-color" content="#FFF8EE" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#17121F" media="(prefers-color-scheme: dark)" />
-<link rel="icon" type="image/png" sizes="64x64" href="{base}assets/img/favicon.png?v=3" />
-<link rel="icon" type="image/png" sizes="32x32" href="{base}assets/img/favicon-32.png?v=3" />
+<link rel="icon" type="image/png" sizes="64x64" href="{base}assets/img/favicon.png?v=4" />
+<link rel="icon" type="image/png" sizes="32x32" href="{base}assets/img/favicon-32.png?v=4" />
 <link rel="apple-touch-icon" href="{base}assets/img/icon-180.png" />
 <link rel="manifest" href="{base}manifest.webmanifest" />
 <link rel="canonical" href="{e(url)}" />
@@ -507,13 +507,13 @@ def keep_addresses(produced):
 
 
 def lastmods(urls):
-    """Adres -> lastmod. Sürüm damgası (?v=...) ve telif yılı özet dışıdır; içerik değişmedikçe tarih de değişmez."""
+    """Adres -> lastmod. Sürüm damgası (?v=...) ve telif yılı özet dışıdır; içerik değişmedikçe tarih de değişmez. İkon sürümü de (favicon ?v=) tarihi değiştirmez."""
     p = os.path.join(SRC, 'lastmod.json')
     old = json.loads(read(p)) if os.path.exists(p) else {}
     today, new = datetime.date.today().isoformat(), {}
     for u in urls:
         k = '/' + u[len(SITE):]
-        h = hashlib.sha1(re.sub(r'\?v=\d{12}|© \d{4}', '', read(os.path.join(ROOT, k.strip('/'), 'index.html'))).encode('utf-8')).hexdigest()[:16]
+        h = hashlib.sha1(re.sub(r'\?v=\d{12}|© \d{4}', '', re.sub(r'(favicon(?:-32)?\.png)\?v=\d+', r'\1?v=3', read(os.path.join(ROOT, k.strip('/'), 'index.html')))).encode('utf-8')).hexdigest()[:16]
         new[k] = [h, old[k][1] if k in old and old[k][0] == h else today]
     write('_src/lastmod.json', json.dumps(new, ensure_ascii=False, indent=0, sort_keys=True) + '\n')
     return {u: new['/' + u[len(SITE):]][1] for u in urls}
