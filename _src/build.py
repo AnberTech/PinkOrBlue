@@ -179,7 +179,7 @@ def build_guides(G, T):
             page = guide_page.render(code=c, dirn=LANG_INFO[c][3], og_locale=LANG_INFO[c][2], lang_names=names, built=bx, x=x, t=core,
                                      topics=tc, url_of=lambda k, y: url_guide(k, G, y), home_url=url_home, cta_url=url_app(c, T),
                                      brand='Pink<span style="color:#1C6FB8">Or</span>Blue', site_name='PinkOrBlue', org=org, email=EMAIL,
-                                     theme_css=GUIDE_THEME, analytics=GC, extra_head=head, icon=SITE + 'assets/img/favicon.png?v=4')
+                                     theme_css=GUIDE_THEME, analytics=GC, extra_head=f'<meta property="og:image" content="{SITE}assets/img/og-{c.lower()}.jpg">\n<meta property="og:image:width" content="1200">\n<meta property="og:image:height" content="630">\n' + head, icon=SITE + 'assets/img/favicon.png?v=4')
             before, after = guide_extra(c, x, G[c])
             if before or after:   # şablona (ortak dosya) dokunmadan ek bölümleri yerleştir
                 if page.count('<article class="content">') != 1 or page.count('</article>') != 1 or '</style>' not in page:
@@ -225,7 +225,11 @@ def check(T, U, L):
             print(f'UYARI ui/{c}: çevrilmemiş olabilir: {" ".join(same)}')
 
 
-def head(c, title, desc, url, base, alts, noindex=False, og_img='og.jpg', og_title=None):
+KART = json.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'kart.json'), encoding='utf-8').read())   # ana sayfanın paylaşım kartı: {dil: [kısa başlık, kısa açıklama]}; görseller og-<dil>.jpg (üretim: anbertech.app_Local/kartlar/uret_diller.py)
+
+
+def head(c, title, desc, url, base, alts, noindex=False, og_img=None, og_title=None, og_desc=None):
+    og_img = og_img or f'og-{c.lower()}.jpg'; og_desc = og_desc or desc
     links = ''.join(f'<link rel="alternate" hreflang="{k}" href="{e(v)}" />\n' for k, v in alts.items())
     if 'en' in alts:
         links += f'<link rel="alternate" hreflang="x-default" href="{e(alts["en"])}" />\n'
@@ -246,7 +250,7 @@ def head(c, title, desc, url, base, alts, noindex=False, og_img='og.jpg', og_tit
 <meta property="og:site_name" content="PinkOrBlue" />
 <meta property="og:locale" content="{dict((l[0], l[2]) for l in LANGS)[c]}" />
 <meta property="og:title" content="{e(og_title or title)}" />
-{f'<meta property="og:description" content="{e(desc)}" />' if desc else ''}
+{f'<meta property="og:description" content="{e(og_desc)}" />' if og_desc else ''}
 <meta property="og:url" content="{e(url)}" />
 <meta property="og:image" content="{og}" />
 <meta property="og:image:width" content="1200" />
@@ -317,7 +321,7 @@ def page_home(c, T, L, G):
     return f'''<!doctype html>
 <html {html_attrs(c)}>
 <head>
-{head(c, t['title'], t['meta_desc'], url_home(c), base, alts)}
+{head(c, t['title'], t['meta_desc'], url_home(c), base, alts, og_title=KART[c][0], og_desc=KART[c][1])}
 {ld}
 </head>
 <body>
@@ -360,7 +364,7 @@ def page_app(c, T, U, L, fbcfg, invite=False):
         title, desc, url, og = t['inv_title'], '', url_invite(c), f'og-invite-{c.lower()}.jpg?v=2'   # açıklama bilerek yok: WhatsApp kartı sade kalsın
     else:
         alts = {k: url_app(k, T) for k, *_ in LANGS}
-        title, desc, url, og = t['fx_title'], t['fx_desc'], url_app(c, T), 'og.jpg'
+        title, desc, url, og = t['fx_title'], t['fx_desc'], url_app(c, T), None
     ld = '' if invite else jsonld([ORG, webapp(c, T), {'@type': 'WebPage', 'name': t['fx_title'], 'url': url_app(c, T), 'inLanguage': c, 'about': {'@id': SITE + '#app'}}])
     cfg = dict(fbcfg); cfg['databaseURL'] = DB_URL
     cfg = {k: cfg[k] for k in ('apiKey', 'authDomain', 'databaseURL', 'projectId', 'appId', 'messagingSenderId')}
@@ -507,13 +511,13 @@ def keep_addresses(produced):
 
 
 def lastmods(urls):
-    """Adres -> lastmod. Sürüm damgası (?v=...) ve telif yılı özet dışıdır; içerik değişmedikçe tarih de değişmez. İkon sürümü de (favicon ?v=) tarihi değiştirmez."""
+    """Adres -> lastmod. Sürüm damgası (?v=...) ve telif yılı özet dışıdır; içerik değişmedikçe tarih de değişmez. İkon sürümü (favicon ?v=) ve paylaşım kartı etiketleri (og:) de tarihi değiştirmez."""
     p = os.path.join(SRC, 'lastmod.json')
     old = json.loads(read(p)) if os.path.exists(p) else {}
     today, new = datetime.date.today().isoformat(), {}
     for u in urls:
         k = '/' + u[len(SITE):]
-        h = hashlib.sha1(re.sub(r'\?v=\d{12}|© \d{4}', '', re.sub(r'(favicon(?:-32)?\.png)\?v=\d+', r'\1?v=3', read(os.path.join(ROOT, k.strip('/'), 'index.html')))).encode('utf-8')).hexdigest()[:16]
+        h = hashlib.sha1(re.sub(r'\?v=\d{12}|© \d{4}|<meta property="og:(?:title|description|image)[^>]*>\n?', '', re.sub(r'(favicon(?:-32)?\.png)\?v=\d+', r'\1?v=3', read(os.path.join(ROOT, k.strip('/'), 'index.html')))).encode('utf-8')).hexdigest()[:16]
         new[k] = [h, old[k][1] if k in old and old[k][0] == h else today]
     write('_src/lastmod.json', json.dumps(new, ensure_ascii=False, indent=0, sort_keys=True) + '\n')
     return {u: new['/' + u[len(SITE):]][1] for u in urls}
