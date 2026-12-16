@@ -24,24 +24,25 @@ h1{{margin:0;font:800 {size}px/{lh} {stack};letter-spacing:-1px;color:#2B2140}}
 h1 span{{display:table;white-space:nowrap}}
 [dir=rtl] h1 span{{margin-left:auto}}
 h1 .a{{color:#E0457E}} h1 .b{{background:linear-gradient(90deg,#E0457E,#3A8FE0);-webkit-background-clip:text;color:transparent}} h1 .c{{color:#2B7FD4}}
-.brand{{display:flex;align-items:center;gap:14px;margin-top:34px;direction:ltr;justify-content:{jc}}}
-.brand img{{width:58px}}
-.brand b{{font:800 44px/1 "Baloo 2";color:#2B2140}} .brand b i{{font-style:normal;color:#E0457E}} .brand b u{{text-decoration:none;color:#2B7FD4}}
-.by{{display:flex;align-items:center;gap:10px;margin-top:12px;font:800 26px/1 Nunito;color:#6E6380;direction:ltr;justify-content:{jc}}}
-.by img{{width:34px}} .by em{{font-style:normal;color:#B8962E}}
+.brand{{display:flex;width:max-content;align-items:center;gap:.28em;margin-top:38px;direction:ltr;font-size:44px}}
+[dir=rtl] .brand{{margin-left:auto}}
+.brand img{{width:1.3em;margin-left:-.12em}}
+.brand b{{font:800 1em/1 "Baloo 2";color:#2B2140}} .brand b i{{font-style:normal;color:#E0457E}} .brand b u{{text-decoration:none;color:#2B7FD4}}
 .st{{position:absolute;width:470px;right:20px;top:130px;filter:drop-shadow(0 20px 26px rgba(43,33,64,.2))}}
 .bp{{position:absolute;width:150px;right:430px;top:44px;transform:rotate(-8deg)}}
 .bb{{position:absolute;width:140px;right:10px;top:50px;transform:rotate(8deg)}}
 </style></head><body>
 <img class="bp" src="{img}balloon-pink.png"><img class="bb" src="{img}balloon-blue.png"><img class="st" src="{img}stork.png">
 <div class="t"><h1>{lines}</h1>
-<div class="brand"><img src="{img}balloon-icon-180.png"><b>Pink<i>Or</i><u>Blue</u></b></div>
-<div class="by">by <img src="{img}anbertech-ink.png"> <span>Anber<em>Tech</em></span></div></div>
+<div class="brand"><img src="{img}balloon-icon-180.png"><b>Pink<i>Or</i><u>Blue</u></b></div></div>
 <script>
 // en uzun satır 600 px'e sığana kadar küçült (yazı tipleri yüklendikten sonra)
 document.fonts.ready.then(function(){{var h=document.querySelector("h1"),fs=parseFloat(getComputedStyle(h).fontSize);
 var w=function(){{return Math.max.apply(null,[].map.call(h.children,function(s){{return s.getBoundingClientRect().width}}))}};
-while(w()>600&&fs>40){{fs-=2;h.style.fontSize=fs+"px"}}}});
+while(w()>600&&fs>40){{fs-=2;h.style.fontSize=fs+"px"}}
+// logo satırı başlığın en geniş satırıyla aynı genişlikte; blok dikeyde ortalı
+var b=document.querySelector(".brand");b.style.fontSize=44*w()/b.getBoundingClientRect().width+"px";
+var t=document.querySelector(".t");t.style.top=(630-t.offsetHeight)/2+"px"}});
 </script>
 </body></html>"""
 
@@ -56,7 +57,7 @@ def make(lang):
     cls = ["a", "b", "c"][:len(parts)] if len(parts) == 3 else ["a", "c"]
     lines = "".join(f'<span class="{c}">{p}</span>' for c, p in zip(cls, parts))
     html = TPL.format(lang=lang, dir="rtl" if lang in RTL else "ltr", align="right" if lang in RTL else "left",
-                      jc="flex-end" if lang in RTL else "flex-start", fonts=FONTS, stack=STACK, size=size,
+                      fonts=FONTS, stack=STACK, size=size,
                       lh="1.15" if lang in RTL or lang == "hi" else ".95", lines=lines,
                       img="file://" + os.path.join(ROOT, "assets", "img") + "/")
     with tempfile.TemporaryDirectory() as d:

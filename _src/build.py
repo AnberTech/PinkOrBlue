@@ -225,7 +225,7 @@ def check(T, U, L):
             print(f'UYARI ui/{c}: çevrilmemiş olabilir: {" ".join(same)}')
 
 
-def head(c, title, desc, url, base, alts, noindex=False, og_img='og.jpg'):
+def head(c, title, desc, url, base, alts, noindex=False, og_img='og.jpg', og_title=None):
     links = ''.join(f'<link rel="alternate" hreflang="{k}" href="{e(v)}" />\n' for k, v in alts.items())
     if 'en' in alts:
         links += f'<link rel="alternate" hreflang="x-default" href="{e(alts["en"])}" />\n'
@@ -233,7 +233,7 @@ def head(c, title, desc, url, base, alts, noindex=False, og_img='og.jpg'):
     return f'''<meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <title>{e(title)}</title>
-<meta name="description" content="{e(desc)}" />
+{f'<meta name="description" content="{e(desc)}" />' if desc else ''}
 {'<meta name="robots" content="noindex" />' if noindex else ''}
 <meta name="theme-color" content="#FFF8EE" media="(prefers-color-scheme: light)" />
 <meta name="theme-color" content="#17121F" media="(prefers-color-scheme: dark)" />
@@ -245,8 +245,8 @@ def head(c, title, desc, url, base, alts, noindex=False, og_img='og.jpg'):
 {links}<meta property="og:type" content="website" />
 <meta property="og:site_name" content="PinkOrBlue" />
 <meta property="og:locale" content="{dict((l[0], l[2]) for l in LANGS)[c]}" />
-<meta property="og:title" content="{e(title)}" />
-<meta property="og:description" content="{e(desc)}" />
+<meta property="og:title" content="{e(og_title or title)}" />
+{f'<meta property="og:description" content="{e(desc)}" />' if desc else ''}
 <meta property="og:url" content="{e(url)}" />
 <meta property="og:image" content="{og}" />
 <meta property="og:image:width" content="1200" />
@@ -357,7 +357,7 @@ def page_app(c, T, U, L, fbcfg, invite=False):
     t, base = T[c], ('../' if c == 'tr' else '../../')
     if invite:
         alts = {k: url_invite(k) for k, *_ in LANGS}
-        title, desc, url, og = t['inv_title'], t['inv_desc'], url_invite(c), f'og-invite-{c.lower()}.jpg'
+        title, desc, url, og = t['inv_title'], '', url_invite(c), f'og-invite-{c.lower()}.jpg?v=2'   # açıklama bilerek yok: WhatsApp kartı sade kalsın
     else:
         alts = {k: url_app(k, T) for k, *_ in LANGS}
         title, desc, url, og = t['fx_title'], t['fx_desc'], url_app(c, T), 'og.jpg'
@@ -376,7 +376,7 @@ def page_app(c, T, U, L, fbcfg, invite=False):
     return f'''<!doctype html>
 <html {html_attrs(c)}>
 <head>
-{head(c, title, desc, url, base, alts, noindex=invite, og_img=og)}
+{head(c, title, desc, url, base, alts, noindex=invite, og_img=og, og_title=t['inv_og'] if invite else None)}
 {ld}
 <script>window.POB_FB={json.dumps(cfg)};window.POB_S={json.dumps(U[c], ensure_ascii=False).replace('</', '<\\/')};{''.join(f'window.{k}={json.dumps(v)};' for k, v in paths.items())}</script>
 <script type="module" src="{base}assets/js/app.js?v={VER}"></script>
