@@ -20,7 +20,7 @@ import guide_page  # noqa: E402  (rehber şablonu; WeddingInvite/NobetFormal ile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, '_src')
-SITE = 'https://pinkorblue.anbertech.app/'   # kendi alan adı (16.12.2026); AnberTech ana sayfası hâlâ anbertech.github.io
+SITE = 'https://pinkorblue.anbertech.app/'   # kendi alan adı (16.12.2026)
 EMAIL = 'destek.anbertech@gmail.com'
 DB_URL = 'https://pinkorblue-128d4-default-rtdb.europe-west1.firebasedatabase.app'
 # kod, yerel ad, og:locale, yön, bayrak dosyası (NotHesaplayici/Kuafix ile aynı 17 dil)
@@ -168,7 +168,7 @@ def guides_home_html(c, G):
 
 def build_guides(G, T):
     built = [c for c, *_ in LANGS if c in G]
-    org = {'@type': 'Organization', '@id': 'https://anbertech.github.io/#org', 'name': 'AnberTech', 'url': 'https://anbertech.github.io/', 'email': EMAIL}
+    org = {'@type': 'Organization', '@id': 'https://anbertech.app/#org', 'name': 'AnberTech', 'url': 'https://anbertech.app/', 'email': EMAIL}
     names = {c: LANG_INFO[c][1] for c in built}
     out = []
     for c in built:
@@ -277,7 +277,7 @@ def topbar(c, base, T, alts, sound=False):
 
 def footer(c, base, T, L, compact=True):
     return f'''<footer class="mini"><div class="wrap">
-  <a class="foot-brand" href="https://anbertech.github.io/" rel="noopener">© {datetime.date.today().year} <img class="am-d" src="{base}assets/img/anbertech.png" alt="" width="18" height="16" /><img class="am-l" src="{base}assets/img/anbertech-ink.png" alt="" width="18" height="16" /><span>Anber<em>Tech</em></span></a>
+  <a class="foot-brand" href="https://anbertech.app/" rel="noopener">© {datetime.date.today().year} <img class="am-d" src="{base}assets/img/anbertech.png" alt="" width="18" height="16" /><img class="am-l" src="{base}assets/img/anbertech-ink.png" alt="" width="18" height="16" /><span>Anber<em>Tech</em></span></a>
   <nav><a href="{base}{ldir(c)}{DOC_SLUGS[c][0]}/">{e(L[c]['pv_title'])}</a><a href="{base}{ldir(c)}{DOC_SLUGS[c][1]}/">{e(L[c]['sp_title'])}</a></nav>
 </div></footer>'''
 
@@ -286,7 +286,7 @@ def jsonld(graph):
     return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
 
 
-ORG = {'@type': 'Organization', '@id': 'https://anbertech.github.io/#org', 'name': 'AnberTech', 'url': 'https://anbertech.github.io/', 'email': EMAIL}
+ORG = {'@type': 'Organization', '@id': 'https://anbertech.app/#org', 'name': 'AnberTech', 'url': 'https://anbertech.app/', 'email': EMAIL}
 
 
 def webapp(c, T):
