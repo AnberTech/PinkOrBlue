@@ -1,10 +1,10 @@
 // PinkOrBlue uygulama ekranları: oda oluştur, katıl, bekleme salonu, kurucu akışı, şov, sonuç.
-import * as fb from "./fb.js?v=202612020012";
-import { playShow, roundStart, showEnd } from "./show.js?v=202612020012";
-import { playGame } from "./game.js?v=202612020012";
-import { keepsakeCanvas, keepsakeHtml } from "./keep.js?v=202612020012";
-import { qrSvg } from "./qr.js?v=202612020012";
-import { unlock, setOn, isOn, running, sfx, level, audioState, revealReady, setBg, refreshBg, bgDuration, bgState } from "./sfx.js?v=202612020012";
+import * as fb from "./fb.js?v=202612161440";
+import { playShow, roundStart, showEnd } from "./show.js?v=202612161440";
+import { playGame } from "./game.js?v=202612161440";
+import { keepsakeCanvas, keepsakeHtml } from "./keep.js?v=202612161440";
+import { qrSvg } from "./qr.js?v=202612161440";
+import { unlock, setOn, isOn, running, sfx, level, audioState, revealReady, setBg, refreshBg, bgDuration, bgState } from "./sfx.js?v=202612161440";
 window.__pob = { level, audioState, revealReady, bgState };   // teşhis/test için (ses gerçekten üretiliyor mu)
 
 const S = window.POB_S;
@@ -1018,7 +1018,7 @@ async function storyCanvas(R, girl) {
   g.fillStyle = "#2B2140"; g.fillText("Anber", 426, 1806); const aw = g.measureText("Anber").width; g.fillStyle = "#B8962E"; g.fillText("Tech", 426 + aw, 1806);
   // site adresi: paylaşılan her kart siteyi de taşır
   g.font = '800 32px Nunito, system-ui'; g.textAlign = "center"; g.fillStyle = "#fff";
-  g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = 10; g.fillText("anbertech.github.io/PinkOrBlue", W / 2, 1880); g.shadowBlur = 0;
+  g.shadowColor = "rgba(0,0,0,.28)"; g.shadowBlur = 10; g.fillText("pinkorblue.anbertech.app", W / 2, 1880); g.shadowBlur = 0;
   return cv;
 }
 function roundRectPath(g, x, y, w, h, r) { g.beginPath(); g.moveTo(x + r, y); g.arcTo(x + w, y, x + w, y + h, r); g.arcTo(x + w, y + h, x, y + h, r); g.arcTo(x, y + h, x, y, r); g.arcTo(x, y, x + w, y, r); g.closePath(); }

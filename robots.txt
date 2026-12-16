@@ -1,4 +1,5 @@
 User-agent: *
 Allow: /
+Disallow: /_src/
 
-Sitemap: https://anbertech.github.io/PinkOrBlue/sitemap.xml
+Sitemap: https://pinkorblue.anbertech.app/sitemap.xml

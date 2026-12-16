@@ -20,7 +20,7 @@ import guide_page  # noqa: E402  (rehber şablonu; WeddingInvite/NobetFormal ile
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 SRC = os.path.join(ROOT, '_src')
-SITE = 'https://anbertech.github.io/PinkOrBlue/'
+SITE = 'https://pinkorblue.anbertech.app/'   # kendi alan adı (16.12.2026); AnberTech ana sayfası hâlâ anbertech.github.io
 EMAIL = 'destek.anbertech@gmail.com'
 DB_URL = 'https://pinkorblue-128d4-default-rtdb.europe-west1.firebasedatabase.app'
 # kod, yerel ad, og:locale, yön, bayrak dosyası (NotHesaplayici/Kuafix ile aynı 17 dil)
@@ -94,7 +94,7 @@ GUIDE_THEME = (":root{--bg:#FFF8EE;--card:#FFFFFF;--soft:#FFE3EE;--line:#EADFD0;
                "html[dir=rtl]{--f-head:'Baloo Bhaijaan 2','Nunito',system-ui,sans-serif}"
                "html[lang=ja],html[lang=ko]{--f-head:system-ui,sans-serif;--f-text:system-ui,sans-serif}"
                ".btn{background:linear-gradient(135deg,var(--acc),#1C6FB8)}")
-GC = '<script data-goatcounter="https://anbertech.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n'
+GC = '<script>window.goatcounter={path:function(p){return "/PinkOrBlue"+p}}</script><script data-goatcounter="https://anbertech.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>\n'
 
 
 def url_guide(c, G, x): return SITE + ldir(c) + G[c][f'{x}_slug'] + '/'
@@ -256,7 +256,7 @@ def head(c, title, desc, url, base, alts, noindex=False, og_img='og.jpg'):
 {FONTS}
 {FONTS_AR if c == 'ar' else ''}
 <style>{read(os.path.join(SRC, 'site.css'))}</style>
-<script data-goatcounter="https://anbertech.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'''
+<script>window.goatcounter={{path:function(p){{return "/PinkOrBlue"+p}}}}</script><script data-goatcounter="https://anbertech.goatcounter.com/count" async src="//gc.zgo.at/count.js"></script>'''
 
 
 def topbar(c, base, T, alts, sound=False):
@@ -565,7 +565,7 @@ def main():
     sm = ''.join(f'<url><loc>{u}</loc><lastmod>{lm[u]}</lastmod></url>\n' for u in urls)
     write('sitemap.xml', f'<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n{sm}</urlset>\n')
     write('llms.txt', llms(T, G))
-    write('robots.txt', f'User-agent: *\nAllow: /\n\nSitemap: {SITE}sitemap.xml\n')
+    write('robots.txt', f'User-agent: *\nAllow: /\nDisallow: /_src/\n\nSitemap: {SITE}sitemap.xml\n')
     write('manifest.webmanifest', json.dumps({'name': 'PinkOrBlue', 'short_name': 'PinkOrBlue', 'start_url': './' + T['tr']['fx_slug'] + '/', 'display': 'standalone',
                                               'background_color': '#FFF8EE', 'theme_color': '#FFF8EE',
                                               'icons': [{'src': 'assets/img/icon-180.png', 'sizes': '180x180', 'type': 'image/png'}, {'src': 'assets/img/icon-512.png', 'sizes': '512x512', 'type': 'image/png'}]}, indent=1))

@@ -3,7 +3,7 @@
 //   K = { girl, list, right, nG, nB, tot, pct, joined, scores, guesses, names, msgs }
 //   c = { S, fmt, esc, lang, dir, parents, baby, date, pctFmt, shortDate, shortName }
 
-const SITE_URL = "anbertech.github.io/PinkOrBlue";
+const SITE_URL = "pinkorblue.anbertech.app";
 const W = 1080, M = 56, PAD = 40;
 const INK = "#2B2140", MUTED = "#6E6380", CREAM = "#FFF8EE", PINK = "#D6336C", BLUE = "#1C6FB8";
 const HEAD = '"Baloo 2", "Baloo Bhaijaan 2", system-ui, sans-serif', BODY = "Nunito, system-ui, sans-serif";
