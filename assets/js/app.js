@@ -1,9 +1,9 @@
 // PinkOrBlue uygulama ekranları: oda oluştur, katıl, bekleme salonu, kurucu akışı, şov, sonuç.
-import { playShow, roundStart, showEnd } from "./show.js?v=202612172258";
-import { playGame } from "./game.js?v=202612172258";
-import { keepsakeCanvas, keepsakeHtml } from "./keep.js?v=202612172258";
-import { qrSvg } from "./qr.js?v=202612172258";
-import { unlock, setOn, isOn, running, sfx, level, audioState, revealReady, setBg, refreshBg, bgDuration, bgState } from "./sfx.js?v=202612172258";
+import { playShow, roundStart, showEnd } from "./show.js?v=202612172330";
+import { playGame } from "./game.js?v=202612172330";
+import { keepsakeCanvas, keepsakeHtml } from "./keep.js?v=202612172330";
+import { qrSvg } from "./qr.js?v=202612172330";
+import { unlock, setOn, isOn, running, sfx, level, audioState, revealReady, setBg, refreshBg, bgDuration, bgState } from "./sfx.js?v=202612172330";
 window.__pob = { level, audioState, revealReady, bgState };   // teşhis/test için (ses gerçekten üretiliyor mu)
 
 const DEMO_ID = "demoroom";   // örnek oda: demo.js, veritabanına bağlanmaz
@@ -1173,5 +1173,5 @@ function route(justCreated) {
   else { cleanupRoom(); viewCreate(); }
 }
 addEventListener("hashchange", () => { if ((roomId() === DEMO_ID) !== DEMO) return location.reload(); if (fb) route(); });
-(DEMO ? import("./demo.js?v=202612172258") : import("./fb.js?v=202612172258")).then(m => { fb = m; if (DEMO) track("acildi"); route(); })
+(DEMO ? import("./demo.js?v=202612172330") : import("./fb.js?v=202612172330")).then(m => { fb = m; if (DEMO) track("acildi"); route(); })
   .catch(e => { console.error(e); toast(S.err_generic); });

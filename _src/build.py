@@ -305,6 +305,20 @@ def faq_html(t):
     return f'<section class="sec faq" aria-labelledby="faq-h"><div class="wrap"><p class="eyebrow">{e(t["faq_eyebrow"])}</p><h2 class="h2" id="faq-h">{e(t["faq_h2"])}</h2>{qa}</div></section>'
 
 
+CMP = json.loads(open(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'karsilastirma.json'), encoding='utf-8').read())
+
+
+def cmp_html(c):
+    """Ana sayfadaki karşılaştırma tablosu (_src/karsilastirma.json); metni olmayan dilde boş."""
+    x = CMP.get(c)
+    if not x:
+        return ''
+    rows = ''.join('<tr>' + f'<th scope="row">{e(r[0])}</th>' + ''.join(f'<td>{e(v)}</td>' for v in r[1:]) + '</tr>' for r in x['rows'])
+    return (f'<section class="sec" aria-labelledby="cmp-h"><div class="wrap"><h2 class="h2" id="cmp-h">{e(x["h2"])}</h2><p class="muted">{e(x["p"])}</p>'
+            f'<div class="cmp-w" tabindex="0" role="region" aria-labelledby="cmp-h"><table class="cmp"><thead><tr>' + ''.join(f'<th scope="col">{e(v)}</th>' for v in x['head'])
+            + f'</tr></thead><tbody>{rows}</tbody></table></div></div></section>')
+
+
 def how_html(t):
     steps = ''.join(f'<div class="step"><h3>{e(a)}</h3><p>{e(b)}</p></div>' for a, b in t['steps'])
     return f'<section class="sec" aria-labelledby="how-h"><div class="wrap"><p class="eyebrow">{e(t["how_eyebrow"])}</p><h2 class="h2" id="how-h">{e(t["how_h2"])}</h2><div class="steps">{steps}</div></div></section>'
@@ -345,6 +359,7 @@ def page_home(c, T, L, G):
 {how_html(t)}
 <section class="sec" aria-labelledby="ft-h"><div class="wrap"><p class="eyebrow">{e(t['feats_eyebrow'])}</p><h2 class="h2" id="ft-h">{e(t['feats_h2'])}</h2><div class="feats">{feats}</div></div></section>
 <section class="sec"><div class="wrap"><div class="band"><h2>{e(t['fx_name'])}</h2><p class="muted">{e(t['fx_sub'])}</p><a class="btn btn-gold" data-goatcounter-click="pob/{c.lower()}/ana-cta2" href="{app_href}">🎈 {e(t['hero_cta'])}</a></div></div></section>
+{cmp_html(c)}
 {guides_home_html(c, G)}
 {faq_html(t)}
 </main>

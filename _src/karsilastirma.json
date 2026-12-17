@@ -1,0 +1,29 @@
+{
+ "_note": "Ana sayfadaki karşılaştırma tablosu. Dosyada olmayan dilde görünmez. Rakip markası yazılmaz, yalnız yöntemler karşılaştırılır.",
+ "tr": {
+  "h2": "Uzaktaki aileyle cinsiyet açılışı: hangi yol?",
+  "p": "Herkes aynı evdeyse balon ya da pasta yeter. Aile farklı şehirlerdeyse bu tablo seçmeyi kolaylaştırır.",
+  "head": ["", "PinkOrBlue", "Görüntülü arama", "WhatsApp anketi", "Evde parti"],
+  "rows": [
+   ["Uzaktakiler açılışı aynı anda görür", "Evet, herkesin ekranında", "Evet, kamera ve bağlantı yeterse", "Hayır", "Hayır"],
+   ["Misafirler kız mı erkek mi diye oy verir", "Evet", "Elle saymanız gerekir", "Evet", "Elle saymanız gerekir"],
+   ["Anne baba da sonucu bilmeden izleyebilir", "Evet, sonucu güvendiğiniz biri girer", "Biri sonucu saklarsa", "Hayır", "Biri sonucu saklarsa"],
+   ["Geri sayım ve mini oyunlar", "Evet", "Hayır", "Hayır", "Siz hazırlarsanız"],
+   ["Misafir için gereken", "Yalnız link, üyelik yok", "Görüşme uygulaması", "WhatsApp hesabı", "Orada olmak"],
+   ["Ücret", "Ücretsiz", "Çoğu ücretsiz", "Ücretsiz", "Süsleme ve ikram masrafı"]
+  ]
+ },
+ "en": {
+  "h2": "Gender reveal with faraway family: which way is best?",
+  "p": "If everyone is in the same house, a balloon or a cake is enough. If your family lives in different places, this table makes it easier to choose.",
+  "head": ["", "PinkOrBlue", "Video call", "WhatsApp poll", "Party at home"],
+  "rows": [
+   ["Faraway guests see the reveal at the same moment", "Yes, on everyone's own screen", "Yes, if camera and connection hold up", "No", "No"],
+   ["Guests vote boy or girl", "Yes", "You count by hand", "Yes", "You count by hand"],
+   ["Parents can be surprised too", "Yes, someone you trust enters the result", "If someone keeps the secret", "No", "If someone keeps the secret"],
+   ["Countdown and mini games", "Yes", "No", "No", "If you prepare them"],
+   ["What guests need", "Just the link, no sign-up", "The call app", "A WhatsApp account", "To be there"],
+   ["Cost", "Free", "Mostly free", "Free", "Decorations and food"]
+  ]
+ }
+}

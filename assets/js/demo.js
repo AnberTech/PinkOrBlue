@@ -1,5 +1,5 @@
 // Örnek oda (#r=demoroom): fb.js ile aynı arayüz, ama her şey bu sekmenin belleğinde. Firebase'e bağlanmaz, hiçbir şey kaydetmez.
-import { roundStart } from "./show.js?v=202612172258";
+import { roundStart } from "./show.js?v=202612172330";
 const LANG = document.documentElement.lang, ME = "demome", HOST = "demohost";
 // [anne & baba, misafirler]
 const CAST = {
