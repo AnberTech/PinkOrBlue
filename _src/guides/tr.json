@@ -13,7 +13,7 @@
  "party_title": "Online Cinsiyet Partisi Nasıl Yapılır? | PinkOrBlue",
  "party_desc": "Online cinsiyet partisi için adım adım rehber: hazırlık, davet, sonucu kimin saklayacağı, canlı açılış anı ve misafirler için ipuçları.",
  "party_h1": "Online cinsiyet partisi nasıl yapılır?",
- "party_lead": "Sevdikleriniz aynı salonda olmasa da büyük anı birlikte yaşayabilirsiniz. Hazırlıktan açılış anına kadar online bir cinsiyet partisini nasıl planlayacağınızı anlatıyoruz.",
+ "party_lead": "Online cinsiyet partisi için bir parti odası açar, tarihi seçer, sonucu gizlice girer ve linki paylaşırsınız. Misafirler kendi ekranından Kız ya da Erkek oyu verir; siz açılışı başlattığınızda sonuç herkesin ekranında birlikte açılır.",
  "party_card": "Hazırlık, davet, sır tutucu ve canlı açılış anının akışı.",
  "party_body": [
   [
@@ -82,7 +82,7 @@
  "vote_title": "Kız mı Erkek mi Oylaması ve Tahmin Oyunları | PinkOrBlue",
  "vote_desc": "Cinsiyet partisinde kız mı erkek mi oylaması: Takım Pembe ve Takım Mavi, doğum tarihi ve kilo tahmini, oyların açılışa kadar gizli kalması.",
  "vote_h1": "Kız mı erkek mi oylaması nasıl yapılır?",
- "vote_lead": "Herkesin bir tahmini vardır. Oylamayı ve tahmin oyunlarını partinin parçası yapmanın, oyları açılışa kadar gizli tutmanın yollarını anlatıyoruz.",
+ "vote_lead": "Kız mı erkek mi oylaması için misafirleri Takım Pembe ve Takım Mavi olarak ikiye ayırın, herkes açılıştan önce bir taraf seçsin. Oyları açılışa kadar gizli tutun ki kimse çoğunluktan etkilenmesin; isterseniz doğum tarihi ve kilo tahmini de ekleyin.",
  "vote_card": "Takım Pembe ve Takım Mavi, tahmin oyunları ve gizli oylar.",
  "vote_body": [
   [
@@ -151,7 +151,7 @@
  "far_title": "Uzaktaki Aileyle Online Cinsiyet Partisi | PinkOrBlue",
  "far_desc": "Başka şehirde ya da ülkede yaşayan aileyle cinsiyet partisi: saat farkına göre tarih seçimi, aynı anda canlı açılış, büyükler için kolay katılım.",
  "far_h1": "Uzaktaki aileyle cinsiyet partisi nasıl yapılır?",
- "far_lead": "Babaanne başka şehirde, kuzen başka ülkede olabilir. Uzaktaki herkesin büyük anı sizinle aynı anda yaşaması için neleri planlamanız gerektiğini anlatıyoruz.",
+ "far_lead": "Uzaktaki aileyle cinsiyet partisi yapmak için herkese uyan bir saat seçin, tek bir link gönderin ve sonucu canlı açın. Herkes kendi ekranından aynı geri sayımı izler ve sonucu birlikte öğrenir; saat farkını davette mutlaka yazın.",
  "far_card": "Saat farkı, aynı anda canlı açılış ve büyükler için kolay katılım.",
  "far_body": [
   [
@@ -466,7 +466,7 @@
  "keeper_title": "Cinsiyet Partisinde Sır Tutucu Nedir? | PinkOrBlue",
  "keeper_desc": "Sır tutucu, bebeğin cinsiyetini anne-babadan önce öğrenip açılışa kadar saklayan kişidir. Kimi seçmeli, sonuç doktordan nasıl alınır, sır nasıl korunur?",
  "keeper_h1": "Sır tutucu nedir? Cinsiyet partisinde sonucu kim saklar?",
- "keeper_lead": "Anne ve baba da sürprizi yaşamak istiyorsa sonucu başka biri saklar. Sır tutucunun ne yaptığını, kimi seçmeniz gerektiğini ve sonucu kendiniz öğrenmeden doktordan nasıl alacağınızı anlatıyoruz.",
+ "keeper_lead": "Sır tutucu, bebeğin cinsiyetini anne ve babadan önce öğrenen ve açılışa kadar kimseye söylemeyen kişidir. Çoğu aile ağzı sıkı bir kardeşi, yakın arkadaşı ya da büyükanneyi seçer; doktorun yazdığı sonuç ona kapalı zarfla verilir.",
  "keeper_card": "Sonucu kim saklar, doktora ne söylenir, sır açılışa kadar nasıl korunur?",
  "keeper_body": [
   [
