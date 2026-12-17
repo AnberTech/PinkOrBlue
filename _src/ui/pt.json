@@ -229,5 +229,7 @@
  "tv_p": "Para os convidados em casa: espelhe esta tela na TV para que todos possam escanear o código QR e participar pelo próprio celular.",
  "tv_btn": "Abrir tela grande",
  "tv_scan": "Escaneie com o celular e vote!",
- "tv_full": "Tela cheia"
+ "tv_full": "Tela cheia",
+ "demo_note": "Esta é uma sala de exemplo. É o que seus convidados veem ao tocar no link. As pessoas são fictícias e nada é salvo.",
+ "demo_start": "Iniciar a revelação de exemplo"
 }

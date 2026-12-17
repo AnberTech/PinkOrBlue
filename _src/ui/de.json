@@ -229,5 +229,7 @@
  "tv_p": "Für die Gäste vor Ort: Übertrage diesen Bildschirm auf den Fernseher. Alle können den QR-Code scannen und mit ihrem Handy mitmachen.",
  "tv_btn": "Großbild öffnen",
  "tv_scan": "Mit dem Handy scannen und abstimmen!",
- "tv_full": "Vollbild"
+ "tv_full": "Vollbild",
+ "demo_note": "Das ist ein Beispielraum. Genau das sehen eure Gäste, wenn sie auf den Link tippen. Die Personen sind erfunden, nichts wird gespeichert.",
+ "demo_start": "Beispiel-Enthüllung starten"
 }

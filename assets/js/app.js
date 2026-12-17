@@ -1,12 +1,13 @@
 // PinkOrBlue uygulama ekranları: oda oluştur, katıl, bekleme salonu, kurucu akışı, şov, sonuç.
-import * as fb from "./fb.js?v=202612172104";
-import { playShow, roundStart, showEnd } from "./show.js?v=202612172104";
-import { playGame } from "./game.js?v=202612172104";
-import { keepsakeCanvas, keepsakeHtml } from "./keep.js?v=202612172104";
-import { qrSvg } from "./qr.js?v=202612172104";
-import { unlock, setOn, isOn, running, sfx, level, audioState, revealReady, setBg, refreshBg, bgDuration, bgState } from "./sfx.js?v=202612172104";
+import { playShow, roundStart, showEnd } from "./show.js?v=202612172258";
+import { playGame } from "./game.js?v=202612172258";
+import { keepsakeCanvas, keepsakeHtml } from "./keep.js?v=202612172258";
+import { qrSvg } from "./qr.js?v=202612172258";
+import { unlock, setOn, isOn, running, sfx, level, audioState, revealReady, setBg, refreshBg, bgDuration, bgState } from "./sfx.js?v=202612172258";
 window.__pob = { level, audioState, revealReady, bgState };   // teşhis/test için (ses gerçekten üretiliyor mu)
 
+const DEMO_ID = "demoroom";   // örnek oda: demo.js, veritabanına bağlanmaz
+let fb = null;                // veri katmanı (fb.js ya da demo.js), en altta yüklenir
 const S = window.POB_S;
 const LANG = document.documentElement.lang;
 const INVITE = new URL(window.POB_INVITE || "./", location.href).pathname;   // davet sayfası (önizlemesi davete özel)
@@ -94,9 +95,10 @@ function roomId() {
   if (!m) return null;
   return m[1].toLowerCase();
 }
+const DEMO = roomId() === DEMO_ID;
 const babyOf = (m) => m.babyName || S.default_baby;
 // GoatCounter olay sayımı: dil koduyla ("pob/de/oda-acildi"); isim, oda kodu, oy asla gönderilmez
-function track(ev) { try { window.goatcounter?.count?.({ path: "pob/" + LANG.toLowerCase() + "/" + ev, title: ev, event: true }); } catch (e) {} }
+function track(ev) { if (DEMO) ev = "ornek-" + ev; try { window.goatcounter?.count?.({ path: "pob/" + LANG.toLowerCase() + "/" + ev, title: ev, event: true }); } catch (e) {} }
 const ls = { get: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} } };
 const hostLink = (id, key) => location.origin + INVITE + "#r=" + id + "&k=" + key;
 function shareText(m) {
@@ -436,10 +438,16 @@ function headHtml(m, eyebrow) {
   </header>`;
 }
 
+// Örnek odada en üstte: ne olduğunu söyler, katıldıktan sonra açılışı başlatmayı ve kendi odasını kurmayı önerir
+function demoCard() {
+  if (!DEMO) return "";
+  return `<section class="card demo-card"><p style="margin:0"><b>👀 ${S.demo_note}</b></p><div class="row gap">
+    ${me() ? `<button class="btn btn-gold" data-act="demo">🎉 ${S.demo_start}</button>` : ""}<a class="btn" data-act="demo-own" href="${CREATE}">${S.missing_btn}</a></div></section>`;
+}
 function renderJoin() {
   const m = room.meta;
   app.innerHTML = `
-  ${headHtml(m, S.j_eyebrow)}
+  ${demoCard()}${headHtml(m, S.j_eyebrow)}
   <div class="card center join">
     <p class="eyebrow">${S.j_eyebrow}</p>
     <p class="muted">${S.j_type}</p>
@@ -482,15 +490,15 @@ function renderLobby() {
   const onN = ps.filter(p => p.online).length;
   const sig = ps.map(p => `${p.uid}${+p.voted}${+p.online}${+p.keeper}`).join("|");
   app.innerHTML = `
-  ${headHtml(m, S.lobby_eyebrow)}
+  ${demoCard()}${headHtml(m, S.lobby_eyebrow)}
   <section class="sky" data-n="${ps.length > 30 ? "l" : ps.length > 16 ? "m" : "s"}" data-sig="${esc(sig)}" aria-label="${S.lobby_sky}">${ps.map(balloonHtml).join("")}</section>
   <p class="sky-stat"><b>${fmt(S.lobby_voted, votedN, expected)}</b> · ${fmt(S.lobby_online, onN)}</p>
   ${m.musicAt && !isHost() && !isRevealer() ? `<p class="song-banner">🎵 ${S.fs_banner}</p>` : ""}
   ${isHost() ? hostFlow(votedN, expected, onN) : isRevealer() ? keeperCard(votedN, expected, onN) : ""}
   ${voteCard(isRevealer())}
   ${gameCard()}
-  ${tvCard()}
-  ${!isHost() ? `<section class="card share-mini"><div class="row"><div><b>${S.share_h}</b><p class="muted small">${S.share_p_guest}</p></div>
+  ${DEMO ? "" : tvCard()}
+  ${!isHost() && !DEMO ? `<section class="card share-mini"><div class="row"><div><b>${S.share_h}</b><p class="muted small">${S.share_p_guest}</p></div>
     <div class="row gap"><a class="btn btn-wa" target="_blank" rel="noopener" href="https://wa.me/?text=${encodeURIComponent(shareText(m))}">WhatsApp</a><button class="btn" data-act="share">${S.share_more}</button></div></div></section>` : ""}
 
   <p class="muted small center secret-note">${S.lobby_secret}</p>`;
@@ -625,6 +633,8 @@ function bindLobby() {
     try { await fb.seal(R.id, b.dataset.s); if (room !== R) return; R.sealed = b.dataset.s; sfx.plop(); render(); } catch (e) { console.error(e); toast(S.err_generic); }
   });
   const act = (name, fn) => app.querySelectorAll(`[data-act="${name}"]`).forEach(el => el.onclick = fn);
+  act("demo", async (ev) => { ev.currentTarget.disabled = true; unlock(); track("acilis"); await fb.startReveal(); });
+  act("demo-own", () => track("kendi-odan"));
   act("tv", () => { unlock(); enterTv(); });
   act("saveg", async () => {
     const box = app.querySelector(".guesses");
@@ -1162,5 +1172,6 @@ function route(justCreated) {
   else if (window.POB_IS_INVITE) location.replace(CREATE);
   else { cleanupRoom(); viewCreate(); }
 }
-addEventListener("hashchange", () => route());
-route();
+addEventListener("hashchange", () => { if ((roomId() === DEMO_ID) !== DEMO) return location.reload(); if (fb) route(); });
+(DEMO ? import("./demo.js?v=202612172258") : import("./fb.js?v=202612172258")).then(m => { fb = m; if (DEMO) track("acildi"); route(); })
+  .catch(e => { console.error(e); toast(S.err_generic); });

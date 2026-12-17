@@ -229,5 +229,7 @@
  "tv_p": "Voor de gasten thuis: toon dit scherm op je tv, zodat iedereen de QR-code kan scannen en met de eigen telefoon kan meedoen.",
  "tv_btn": "Groot scherm openen",
  "tv_scan": "Scan met je telefoon en stem!",
- "tv_full": "Volledig scherm"
+ "tv_full": "Volledig scherm",
+ "demo_note": "Dit is een voorbeeldkamer. Dit zien je gasten als ze op je link tikken. De mensen hier zijn verzonnen en er wordt niets opgeslagen.",
+ "demo_start": "Start de voorbeeldonthulling"
 }

@@ -229,5 +229,7 @@
  "tv_p": "Evdeki misafirler için: bu ekranı TV'ye yansıt, gelenler QR kodu okutup telefonundan katılsın.",
  "tv_btn": "Büyük ekranı aç",
  "tv_scan": "Telefonunla okut, oyunu ver!",
- "tv_full": "Tam ekran"
+ "tv_full": "Tam ekran",
+ "demo_note": "Bu bir örnek oda. Linke dokunan misafirleriniz bunu görür. Buradaki kişiler hayalî, hiçbir şey kaydedilmez.",
+ "demo_start": "Örnek açılışı başlat"
 }

@@ -333,7 +333,7 @@ def page_home(c, T, L, G):
     <p class="eyebrow">{e(t['hero_eyebrow'])}</p>
     <h1>{t['hero_h1_html']}</h1>
     <p class="sub">{e(t['hero_sub'])}</p>
-    <div class="cta"><a class="btn btn-gold" data-goatcounter-click="pob/{c.lower()}/ana-cta" href="{app_href}">🎈 {e(t['hero_cta'])}</a><span class="muted small">{e(t['hero_note'])}</span></div>
+    <div class="cta"><a class="btn btn-gold" data-goatcounter-click="pob/{c.lower()}/ana-cta" href="{app_href}">🎈 {e(t['hero_cta'])}</a><a class="btn" rel="nofollow" data-goatcounter-click="pob/{c.lower()}/ornek-oda" href="{base}{ldir(c)}{INVITE_SLUG[c]}/#r=demoroom">👀 {e(t['demo_cta'])}</a><span class="muted small">{e(t['hero_note'])}</span></div>
   </div>
   <div class="hero-art" aria-hidden="true">
     <img class="bp" src="{base}assets/img/balloon-pink.png" alt="" width="300" height="300" />
@@ -375,6 +375,7 @@ def page_app(c, T, U, L, fbcfg, invite=False):
     <img src="{base}assets/img/stork.png" alt="" width="560" height="560" />
     <h1>{t['fx_h1_html']}</h1>
     <p class="muted">{e(t['fx_sub'])}</p>
+    <p><a class="btn" rel="nofollow" data-goatcounter-click="pob/{c.lower()}/ornek-oda" href="{base}{ldir(c)}{INVITE_SLUG[c]}/#r=demoroom">👀 {e(t['demo_cta'])}</a></p>
   </div>'''
     seo = '' if invite else f'<div class="seo">\n{how_html(t)}\n{faq_html(t)}\n</div>'
     return f'''<!doctype html>
@@ -383,6 +384,7 @@ def page_app(c, T, U, L, fbcfg, invite=False):
 {head(c, title, desc, url, base, alts, noindex=invite, og_img=og, og_title=t['inv_og'] if invite else None)}
 {ld}
 <script>window.POB_FB={json.dumps(cfg)};window.POB_S={json.dumps(U[c], ensure_ascii=False).replace('</', '<\\/')};{''.join(f'window.{k}={json.dumps(v)};' for k, v in paths.items())}</script>
+<link rel="modulepreload" href="{base}assets/js/fb.js?v={VER}">
 <script type="module" src="{base}assets/js/app.js?v={VER}"></script>
 </head>
 <body class="app-page" data-view="{'room' if invite else 'create'}">
@@ -562,7 +564,7 @@ def main():
     for f in os.listdir(os.path.join(SRC, 'js')):
         if f.endswith('.js'):
             src = read(os.path.join(SRC, 'js', f))
-            src = re.sub(r'(from "\./[\w]+\.js)"', rf'\1?v={VER}"', src)
+            src = re.sub(r'((?:from |import\()"\./[\w]+\.js)"', rf'\1?v={VER}"', src)
             write(f'assets/js/{f}', src)
     keep_addresses({'/' + u[len(SITE):] for u in urls} | {'/' + ldir(c) + INVITE_SLUG[c] + '/' for c, *_ in LANGS})
     lm = lastmods(urls)

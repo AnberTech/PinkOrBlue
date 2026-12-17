@@ -229,5 +229,7 @@
  "tv_p": "Pour les invités à la maison : affiche cet écran sur la télé pour que chacun scanne le code QR et participe depuis son téléphone.",
  "tv_btn": "Ouvrir le grand écran",
  "tv_scan": "Scanne avec ton téléphone et vote !",
- "tv_full": "Plein écran"
+ "tv_full": "Plein écran",
+ "demo_note": "Ceci est une salle d'exemple. C'est ce que voient vos invités en ouvrant votre lien. Les personnes sont fictives et rien n'est enregistré.",
+ "demo_start": "Lancer la révélation d'exemple"
 }

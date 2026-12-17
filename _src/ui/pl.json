@@ -229,5 +229,7 @@
  "tv_p": "Dla gości w domu: wyświetl ten ekran na telewizorze, aby każdy mógł zeskanować kod QR i dołączyć ze swojego telefonu.",
  "tv_btn": "Otwórz duży ekran",
  "tv_scan": "Zeskanuj telefonem i zagłosuj!",
- "tv_full": "Pełny ekran"
+ "tv_full": "Pełny ekran",
+ "demo_note": "To przykładowy pokój. Tak widzą go goście po otwarciu linku. Osoby są zmyślone i nic nie jest zapisywane.",
+ "demo_start": "Rozpocznij przykładowe ujawnienie"
 }

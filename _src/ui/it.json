@@ -229,5 +229,7 @@
  "tv_p": "Per gli ospiti a casa: trasmetti questa schermata sulla TV, così tutti potranno scansionare il codice QR e partecipare dal proprio telefono.",
  "tv_btn": "Apri il grande schermo",
  "tv_scan": "Scansiona con il telefono e vota!",
- "tv_full": "Schermo intero"
+ "tv_full": "Schermo intero",
+ "demo_note": "Questa è una stanza di esempio. È ciò che vedono i tuoi invitati quando toccano il link. Le persone sono inventate e non viene salvato nulla.",
+ "demo_start": "Avvia la rivelazione di esempio"
 }

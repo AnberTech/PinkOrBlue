@@ -229,5 +229,7 @@
  "tv_p": "Untuk tamu di rumah: tampilkan layar ini di TV agar semua orang bisa memindai kode QR dan bergabung lewat ponsel mereka.",
  "tv_btn": "Buka layar besar",
  "tv_scan": "Pindai dengan ponselmu dan pilih!",
- "tv_full": "Layar penuh"
+ "tv_full": "Layar penuh",
+ "demo_note": "Ini ruang contoh. Inilah yang dilihat tamu saat membuka tautan Anda. Orang-orang di sini fiktif dan tidak ada yang disimpan.",
+ "demo_start": "Mulai contoh pengungkapan"
 }

@@ -229,5 +229,7 @@
  "tv_p": "For guests in the room: mirror this screen to your TV and let everyone scan the QR code to join from their phone.",
  "tv_btn": "Open big screen",
  "tv_scan": "Scan with your phone and vote!",
- "tv_full": "Full screen"
+ "tv_full": "Full screen",
+ "demo_note": "This is a sample room. It's what your guests see when they tap your link. The people here are made up and nothing is saved.",
+ "demo_start": "Start the sample reveal"
 }
