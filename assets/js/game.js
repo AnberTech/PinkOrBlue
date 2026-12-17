@@ -1,5 +1,5 @@
 // Mini oyun: Balon Patlat (30 sn, tek parmak).
-import { sfx, vib, unlock } from "./sfx.js?v=202612172023";
+import { sfx, vib, unlock } from "./sfx.js?v=202612172058";
 
 const DUR = 30;
 export function playGame({ root, S, onEnd, names = [], baby = "" }) {

@@ -168,7 +168,7 @@ def guides_home_html(c, G):
 
 def build_guides(G, T):
     built = [c for c, *_ in LANGS if c in G]
-    org = {'@type': 'Organization', '@id': 'https://anbertech.app/#org', 'name': 'AnberTech', 'url': 'https://anbertech.app/', 'email': EMAIL}
+    org = {'@type': 'Organization', '@id': 'https://anbertech.app/#org', 'name': 'AnberTech', 'url': 'https://anbertech.app/', 'email': EMAIL, 'sameAs': ['https://apps.apple.com/developer/id1811127694', 'https://play.google.com/store/apps/dev?id=8544528764901482268', 'https://github.com/AnberTech', 'https://alternativeto.net/user/anbertech/']}
     names = {c: LANG_INFO[c][1] for c in built}
     out = []
     for c in built:
@@ -290,12 +290,12 @@ def jsonld(graph):
     return '<script type="application/ld+json">' + json.dumps({'@context': 'https://schema.org', '@graph': graph}, ensure_ascii=False, separators=(',', ':')).replace('</', '<\\/') + '</script>'
 
 
-ORG = {'@type': 'Organization', '@id': 'https://anbertech.app/#org', 'name': 'AnberTech', 'url': 'https://anbertech.app/', 'email': EMAIL}
+ORG = {'@type': 'Organization', '@id': 'https://anbertech.app/#org', 'name': 'AnberTech', 'url': 'https://anbertech.app/', 'email': EMAIL, 'sameAs': ['https://apps.apple.com/developer/id1811127694', 'https://play.google.com/store/apps/dev?id=8544528764901482268', 'https://github.com/AnberTech', 'https://alternativeto.net/user/anbertech/']}
 
 
 def webapp(c, T):
     t = T[c]
-    return {'@type': 'WebApplication', '@id': SITE + '#app', 'name': 'PinkOrBlue', 'url': url_app(c, T), 'applicationCategory': 'LifestyleApplication',
+    return {'@type': 'WebApplication', '@id': SITE + '#app', 'name': 'PinkOrBlue', 'sameAs': ['https://alternativeto.net/software/pinkorblue/about/'], 'url': url_app(c, T), 'applicationCategory': 'LifestyleApplication',
             'operatingSystem': 'Any (web browser)', 'inLanguage': c, 'description': t['meta_desc'], 'isAccessibleForFree': True,
             'offers': {'@type': 'Offer', 'price': '0', 'priceCurrency': 'USD'}, 'publisher': {'@id': ORG['@id']}}
 
