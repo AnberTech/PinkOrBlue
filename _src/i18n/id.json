@@ -47,7 +47,7 @@
   ],
   [
    "Privat dan sementara",
-   "Tanpa akun, tanpa iklan, tanpa pelacakan. Data ruangan terhapus sendiri 7 hari setelah pesta, atau lebih cepat kalau kamu menghapusnya sendiri."
+   "Tanpa akun, tanpa iklan, tanpa cookie pelacak. Data ruangan terhapus sendiri 7 hari setelah pesta, atau lebih cepat kalau kamu menghapusnya sendiri."
   ]
  ],
  "faq_eyebrow": "FAQ",
@@ -55,7 +55,7 @@
  "faq_home": [
   [
    "Apakah data kami aman?",
-   "Kami hanya menyimpan yang dibutuhkan pesta: data ruangan, nama yang diketik tamu, pilihan, tebakan, dan skor mini game. Kami tidak pernah meminta email, nomor telepon, atau kata sandi, dan tidak ada iklan, analitik, atau cookie pelacak. Detailnya ada di kebijakan privasi."
+   "Kami hanya menyimpan yang dibutuhkan pesta: data ruangan, nama yang diketik tamu, pilihan, tebakan, dan skor mini game. Kami tidak pernah meminta email, nomor telepon, atau kata sandi, dan tidak ada iklan atau cookie pelacak; kunjungan hanya dihitung secara anonim tanpa cookie. Detailnya ada di kebijakan privasi."
   ],
   [
    "Kapan data dihapus?",
